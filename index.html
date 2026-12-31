@@ -1,0 +1,2028 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sinyal İşleme Final Çalışma Rehberi (6 Sayfa — Açılır/Kapanır Çözümler)</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Literata:ital,opsz,wght@0,7..72,200..900;1,7..72,200..900&display=swap">
+
+<style>
+  /* Renkler. Mavi: veri ve bağlantı. Sarı: sonuç. Kırmızı: tuzak ve sınav uyarısı. */
+  :root {
+    --paper: #ffffff;
+    --tint: #f0f3f8;
+    --ink: #17233a;
+    --muted: #566176;
+    --line: #d3d9e4;
+    --pen: #1f47c4;
+    --marker: #fff27a;
+    --on-marker: #17233a;
+    --blend: multiply;
+    --red: #b91c2b;
+    --red-tint: #fdeef0;
+    --sans: Archivo, "Segoe UI", system-ui, sans-serif;
+    --serif: Literata, Georgia, "Times New Roman", serif;
+  }
+
+  @media screen {
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --paper: #131a28;
+      --tint: #1c2537;
+      --ink: #e7ebf3;
+      --muted: #a0abc0;
+      --line: #33405a;
+      --pen: #93b2ff;
+      --marker: #554f14;
+      --on-marker: #fff7bf;
+      --blend: lighten;
+      --red: #ff9aa2;
+      --red-tint: #38212f;
+    }
+  }
+
+  /* Temel */
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+  body {
+    display: grid;
+    grid-template-columns: 268px minmax(0, 1fr);
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 17px/1.65 var(--serif);
+  }
+  p, ul, ol { max-width: 68ch; margin: 12px 0; }
+  ul, ol { padding-left: 22px; }
+  li { margin-bottom: 6px; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--pen); outline-offset: 3px; }
+  .katex { font-size: 1.15em; }
+  .katex-display { margin: 0.7em 0; }
+  .katex-display, .katex-display > .katex { text-align: left; }
+  .katex-display > .katex { font-size: 1.06em; }
+
+  /* Sol menü */
+  .topbar {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    padding: 32px 18px 20px;
+    overflow-y: auto;
+    background: var(--tint);
+    font: 500 15px/1.35 var(--sans);
+  }
+  .topbar-inner { display: contents; }
+  .brand-badge, .brand-sub { display: none; }
+  .brand h1 { margin: 0 10px 22px; font-size: 20px; font-weight: 700; line-height: 1.2; }
+  .tabs-bar { order: 1; }
+  .controls { order: 2; display: grid; margin-top: auto; padding-top: 28px; }
+  .tab-btn, .controls .btn {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+  }
+  .tab-btn:hover, .controls .btn:hover { color: var(--ink); }
+  .tab-btn.active { background: var(--paper); color: var(--ink); font-weight: 650; }
+
+  .toc { display: none; max-width: none; margin: 4px 0 12px; padding: 0; list-style: none; }
+  .tab-btn.active + .toc { display: block; }
+  .toc li { margin: 0; }
+  .toc a {
+    position: relative;
+    display: block;
+    padding: 5px 8px 5px 32px;
+    color: var(--muted);
+    font-size: 14px;
+    text-decoration: none;
+  }
+  .toc a:hover, .toc a[aria-current] { color: var(--ink); }
+  .toc a[aria-current] { font-weight: 650; }
+  .toc .has-solution::before {
+    content: "";
+    position: absolute;
+    top: 9px;
+    left: 11px;
+    width: 10px;
+    height: 10px;
+    border: 1.5px solid var(--pen);
+    border-radius: 50%;
+  }
+  .toc .is-open::before { background: var(--pen); }
+
+  /* Sayfa başlığı ve çubuk grafiği */
+  .container { width: 100%; max-width: 1000px; margin: 0 auto; padding: 56px 40px 96px; }
+  .page-section { display: none; }
+  .page-section.active, .show-all .page-section { display: block; }
+  .show-all .page-section + .page-section { margin-top: 140px; }
+  .page-banner {
+    display: grid;
+    grid-template: 1fr auto auto / minmax(0, 1fr) auto;
+    column-gap: 48px;
+    align-items: end;
+  }
+  .page-banner h2 {
+    grid-area: 1 / 1;
+    margin: 0;
+    font: 700 54px/1.02 var(--sans);
+    font-stretch: 114%;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .page-banner p { display: none; }
+  .page-kicker {
+    grid-area: 2 / 1;
+    display: block;
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 19px;
+    line-height: 1.45;
+  }
+  .meta-pills { grid-area: 3 / 1; display: flex; flex-wrap: wrap; gap: 2px 24px; margin-top: 12px; }
+
+  .signal {
+    grid-area: 1 / 2 / span 3;
+    position: relative;
+    display: flex;
+    width: fit-content;
+    max-width: 100%;
+    padding: 0 32px 0 8px;
+    font: 550 14px/20px var(--sans);
+  }
+  .signal::before {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 30px;
+    left: 0;
+    height: 2px;
+    background: var(--ink);
+  }
+  .signal::after {
+    content: "n";
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    font: italic 500 16px/20px var(--serif);
+  }
+  .stem {
+    position: relative;
+    display: flex;
+    flex: 0 1 auto;
+    align-items: flex-end;
+    justify-content: center;
+    width: 44px;
+    min-width: 0;
+    height: 132px;
+    padding-bottom: 4px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .stem:hover { color: var(--pen); }
+  .stem::before {
+    content: "";
+    position: absolute;
+    bottom: 30px;
+    left: calc(50% - 1px);
+    width: 2px;
+    height: calc(var(--v) * 92px);
+    background: var(--pen);
+  }
+  .stem::after {
+    content: "";
+    position: absolute;
+    bottom: calc(24px + var(--v) * 92px);
+    left: calc(50% - 6px);
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--pen);
+    border-radius: 50%;
+    background: var(--paper);
+  }
+  .stem.is-open::after { background: var(--pen); }
+
+  .page-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 24px;
+    margin-top: 24px;
+    color: var(--muted);
+    font: 450 14px/1.5 var(--sans);
+  }
+  .page-toolbar-btns { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+  .btn {
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: 550 15px/1.4 var(--sans);
+    text-align: left;
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-underline-offset: 5px;
+  }
+  .btn:hover { text-decoration-color: currentColor; }
+  .page-nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    margin-top: 88px;
+    padding-top: 18px;
+    border-top: 2px solid var(--ink);
+  }
+
+  /* Sorular */
+  .card {
+    position: relative;
+    margin-top: 72px;
+    padding: 22px 0 0 132px;
+    border-top: 2px solid var(--ink);
+  }
+  .card-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 12px;
+  }
+  .q-title {
+    margin: 0;
+    font: 680 25px/1.25 var(--sans);
+    font-stretch: 108%;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .q-badge {
+    position: absolute;
+    top: 22px;
+    left: 0;
+    width: 120px;
+    padding-top: 7px;
+    color: var(--pen);
+    font: 600 17px/22px var(--sans);
+    letter-spacing: 0;
+  }
+  .tag-exam, .tag-ok { flex: none; color: var(--muted); font: 600 14px/1.4 var(--sans); }
+  .tag-exam { color: var(--red); }
+  .question-box { max-width: 64ch; font-size: 19px; line-height: 1.6; }
+  .question-box > strong:first-child { display: none; }
+
+  .sol-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+    padding: 11px 18px;
+    border: 1.5px solid var(--ink);
+    border-radius: 6px;
+    background: none;
+    font: 600 16px/1.2 var(--sans);
+  }
+  .sol-toggle-btn:hover { background: var(--ink); color: var(--paper); }
+  .sol-toggle-btn .chev { font-size: 10px; }
+  .sol-toggle-btn[aria-expanded="true"] .chev { transform: rotate(180deg); }
+
+  /* Çözümler */
+  .sol-body { display: none; padding-top: 28px; }
+  .sol-body.open { display: block; }
+  .main-formula, .result-box, .math-block { overflow: auto hidden; }
+  .main-formula, .result-box { width: fit-content; max-width: 100%; padding: 12px 22px; border-radius: 6px; }
+  .main-formula { border: 1.5px solid var(--ink); }
+  .result-box { margin-top: 32px; background: var(--marker); color: var(--on-marker); }
+  .label { color: var(--muted); font: 600 14px/1.5 var(--sans); }
+  .result-box .label { color: inherit; }
+  .why-note { max-width: 68ch; margin: 22px 0; }
+  .step { position: relative; margin-top: 36px; padding-left: 44px; }
+  .step-title { font: 650 18px/1.4 var(--sans); }
+  .step-num { position: absolute; top: 0; left: 0; color: var(--pen); }
+  .warn-box, .info-box, .trap-box {
+    margin: 28px 0;
+    padding: 16px 22px;
+    border-radius: 6px;
+    background: var(--tint);
+  }
+  .trap-box { background: var(--red-tint); }
+  .trap-box .label { color: var(--red); }
+  .sys-block { margin-top: 28px; }
+  .sys-block h4 { margin: 0; font: 650 18px/1.5 var(--sans); }
+  .pill-yes, .pill-no { font: 600 0.94em/1.4 var(--sans); }
+  .pill-no { color: var(--red); }
+
+  /* Tablolar */
+  .table-wrap { margin: 20px 0; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.55; }
+  th {
+    padding: 0 18px 8px 0;
+    border-bottom: 2px solid var(--ink);
+    font: 600 14px/1.4 var(--sans);
+    text-align: left;
+  }
+  td { padding: 14px 18px 14px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+
+  /* Şekiller: eski renkleri yeni palete çevirir */
+  .svg-box {
+    margin: 24px 0;
+    padding: 20px;
+    border-radius: 6px;
+    background: var(--tint);
+    text-align: center;
+    overflow-x: auto;
+  }
+  .svg-box text { font-family: var(--sans); font-weight: 550; }
+  .svg-box :is([fill="#3730a3"], [fill="#047857"], [fill="#0e7490"]) { fill: var(--pen); }
+  .svg-box :is([stroke="#3730a3"], [stroke="#047857"], [stroke="#0e7490"], [stroke="#16a34a"]) { stroke: var(--pen); }
+  .svg-box [fill="#be123c"] { fill: var(--red); }
+  .svg-box [stroke="#be123c"] { stroke: var(--red); }
+  .svg-box [fill="#b45309"] { fill: var(--ink); }
+  .svg-box [stroke="#b45309"] { stroke: var(--ink); }
+  .svg-box [fill="#64748b"] { fill: var(--muted); }
+  .svg-box :is([stroke="#64748b"], [stroke="#94a3b8"], [stroke="#cbd5e1"], [stroke="#e2e8f0"]) { stroke: var(--muted); }
+  .svg-box :is([fill="#fff"], [fill="#ffffff"]) { fill: var(--tint); }
+  .svg-box [fill^="rgba"] { fill: var(--marker); mix-blend-mode: var(--blend); }
+  .svg-box :is([aria-label*="RLC"], [aria-label*="Kare"], [aria-label*="çember"]) :is([fill="#b45309"], [fill="#be123c"]) { fill: var(--pen); }
+  .svg-box :is([aria-label*="RLC"], [aria-label*="Kare"], [aria-label*="çember"]) :is([stroke="#b45309"], [stroke="#be123c"]) { stroke: var(--pen); }
+  .svg-box [aria-label*="ROC"] [stroke-dasharray] { stroke: var(--pen); }
+  .svg-box [aria-label*="ROC"] circle:not([stroke-dasharray]) { stroke: var(--ink); }
+
+  /* Formül kağıdı */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; align-items: center; }
+  #page5 .grid-2 { display: block; margin-top: 48px; columns: 2 340px; column-gap: 56px; }
+  .formula-card { margin-bottom: 44px; break-inside: avoid; }
+  .formula-card h3 { margin: 0; padding: 14px 0 6px; border-top: 2px solid var(--ink); font: 680 20px/1.3 var(--sans); }
+  .formula-item { padding: 12px 0; border-bottom: 1px solid var(--line); line-height: 2.2; }
+  .formula-name { display: block; color: var(--muted); font: 600 14px/1.4 var(--sans); }
+
+  /* Dar ekran */
+  @media print, (max-width: 1180px) {
+    .card { padding-left: 0; }
+    .q-badge { position: static; display: block; width: auto; padding: 0; }
+  }
+
+  @media screen and (max-width: 900px) {
+    html { scroll-padding-top: 72px; }
+    body { display: block; font-size: 16px; }
+    .topbar { display: contents; }
+    .topbar-inner { display: block; padding: 22px 20px 6px; background: var(--tint); }
+    .brand h1 { margin: 0 0 8px; }
+    .controls { grid-template-columns: 1fr 1fr; margin: 0; padding: 0; }
+    .controls .btn { padding: 8px 0; }
+    .tabs-bar {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      gap: 4px;
+      padding: 8px 12px;
+      overflow-x: auto;
+      background: var(--tint);
+    }
+    .tab-btn { flex: none; width: auto; white-space: nowrap; }
+    .tab-btn.active + .toc { display: none; }
+    .container { padding: 32px 20px 72px; }
+    .page-banner { display: block; }
+    .page-banner h2 { font-size: 40px; }
+    .signal { margin-top: 28px; }
+    .card { margin-top: 56px; }
+    .card-header { display: block; }
+    .question-box { font-size: 17px; }
+    .step { padding-left: 0; }
+    .step-num { position: static; margin-right: 8px; }
+    .svg-box { padding: 14px; }
+    .svg-box svg:is([viewBox^="0 0 6"], [viewBox^="0 0 7"]) { min-width: 600px; }
+    .grid-2 { grid-template-columns: minmax(0, 1fr); }
+    #page1 table { min-width: 640px; }
+    #page4 thead { display: none; }
+    #page4 tr { display: block; padding: 14px 0; border-bottom: 1px solid var(--line); }
+    #page4 td { display: block; padding: 3px 0; border: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+
+  /* Yazdırma: bütün sayfalar ve çözümler açık, renkler her zaman açık tema */
+  @page { margin: 16mm 15mm; }
+  @media print {
+    body { display: block; font-size: 10.5pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .topbar, .signal, .page-toolbar, .page-nav, .sol-toggle-btn { display: none !important; }
+    .container { max-width: none; padding: 0; }
+    .page-section { display: block !important; margin: 0 !important; }
+    .page-section + .page-section { break-before: page; }
+    .page-banner { display: block; }
+    .page-banner h2 { font-size: 26pt; }
+    .card { margin-top: 24pt; padding-top: 10pt; }
+    .q-title { font-size: 14pt; }
+    .question-box { font-size: 11.5pt; }
+    .sol-body { display: block !important; padding-top: 12pt; }
+    #page5 .grid-2 { columns: 2; column-gap: 28pt; }
+    .main-formula, .result-box, .math-block, .svg-box { break-inside: avoid; }
+    .card-header, .step-title { break-after: avoid; }
+  }
+</style>
+
+<script>
+  /* Sol menüdeki soru listesini ve başlıktaki çubuk grafiğini sayfadaki sorulardan üretir. */
+  document.addEventListener('DOMContentLoaded', () => {
+    const el = (tag, className = '', textContent = '') =>
+      Object.assign(document.createElement(tag), { className, textContent });
+    const marks = new Map();
+
+    document.querySelectorAll('.card[style], .q-badge[style]').forEach(e => e.removeAttribute('style'));
+
+    document.querySelectorAll('.page-section').forEach(page => {
+      const tab = document.querySelector(`.tab-btn[data-page="${page.id}"]`);
+      const banner = page.querySelector('.page-banner');
+      const kicker = banner.querySelector('.page-kicker');
+      const toc = el('ol', 'toc');
+      const signal = el('nav', 'signal');
+      signal.setAttribute('aria-label', 'Sorulara git');
+
+      banner.querySelector('h2').textContent = tab.lastChild.textContent.trim();
+      kicker.textContent = kicker.textContent.split('•').pop().trim();
+
+      page.querySelectorAll('.card, .formula-card').forEach((card, i) => {
+        card.id = `${page.id}-${i + 1}`;
+        const title = card.querySelector('h3').lastChild.textContent.replace(/\s*\(.*\)/, '').trim();
+        const link = el('a', '', title);
+        link.href = `#${card.id}`;
+        toc.append(el('li'));
+        toc.lastChild.append(link);
+
+        const badge = card.querySelector('.q-badge');
+        if (badge) badge.textContent = badge.textContent.split('•').pop().trim();
+
+        const btn = card.querySelector('.sol-toggle-btn');
+        if (!btn) return;
+
+        const label = btn.firstElementChild;
+        label.textContent = label.textContent.replace(/\s*\(.*\)/, '');
+        btn.dataset.closedLabel = label.textContent;
+
+        const solution = btn.nextElementSibling;
+        const name = badge.textContent;
+        const stem = el('a', 'stem', name.startsWith('Soru') ? name.slice(5) : '+');
+        stem.href = `#${card.id}`;
+        stem.title = title.replaceAll('$', '');
+        stem.setAttribute('aria-label', `${name}: ${stem.title}`);
+        stem.dataset.size = Math.max(
+          1,
+          solution.querySelectorAll('.sys-block').length,
+          solution.textContent.split('$$').length >> 1
+        );
+        signal.append(stem);
+        link.className = 'has-solution';
+        marks.set(btn, [link, stem]);
+      });
+
+      const stems = [...signal.children];
+      if (stems.length) {
+        const max = Math.max(...stems.map(s => Number(s.dataset.size)));
+        stems.forEach(s => s.style.setProperty('--v', s.dataset.size / max));
+        banner.append(signal);
+        page.querySelector('.page-toolbar-info').textContent =
+          'Çubuk boyu çözümün uzunluğunu, dolu nokta açık çözümü gösterir.';
+      }
+      tab.after(toc);
+    });
+
+    /* Formül kağıdında virgülle ayrılmış formülleri alt alta dizer. */
+    document.querySelectorAll('.formula-item').forEach(item => {
+      item.innerHTML = item.innerHTML.replace(/\$(\)?),(?:\s|&nbsp;)*\$/g, (_, bracket) => '$' + bracket + '<br>$');
+    });
+
+    /* Açılan çözümün noktasını doldurur. */
+    new MutationObserver(changes => changes.forEach(({ target }) => {
+      const open = target.getAttribute('aria-expanded') === 'true';
+      marks.get(target)?.forEach(mark => mark.classList.toggle('is-open', open));
+    })).observe(document.querySelector('main'), { subtree: true, attributeFilter: ['aria-expanded'] });
+
+    /* Ekrandaki soruyu sol menüde belirginleştirir. */
+    const spy = new IntersectionObserver(entries => entries.forEach(({ target, isIntersecting }) => {
+      const link = document.querySelector(`.toc a[href="#${target.id}"]`);
+      if (isIntersecting) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    }), { rootMargin: '-25% 0px -70% 0px' });
+    document.querySelectorAll('.card, .formula-card').forEach(card => spy.observe(card));
+  });
+</script>
+<style>
+  /* Açılır kapanır sol menü (geniş ekran) */
+  .menu-btn { display: none; }
+
+  @media screen and (min-width: 901px) {
+    body { grid-template-columns: auto minmax(0, 1fr); }
+    .topbar { width: 268px; transition: margin-left 0.22s ease, visibility 0.22s; }
+    .menu-closed .topbar { margin-left: -268px; visibility: hidden; }
+
+    .brand {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      margin-top: -32px;
+      padding-top: 32px;
+      background: var(--tint);
+    }
+    .brand h1 { margin-left: 54px; }
+
+    .menu-btn {
+      position: fixed;
+      top: 26px;
+      left: 18px;
+      z-index: 10;
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 0;
+      border-radius: 6px;
+      background: var(--tint);
+      color: var(--ink);
+    }
+    .menu-btn:hover { color: var(--pen); }
+    .menu-btn svg {
+      width: 22px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+    }
+  }
+
+  @media screen and (min-width: 901px) and (max-width: 1080px) {
+    .menu-closed .container { padding-left: 84px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .topbar { transition: none; }
+  }
+</style>
+
+<script>
+  (() => {
+    const root = document.documentElement;
+    const key = 'sinyal-rehberi-menu';
+    const read = () => { try { return localStorage.getItem(key); } catch { return null; } };
+    const save = value => { try { localStorage.setItem(key, value); } catch {} };
+
+    /* İlk açılışta kapalı başlar, sonra son durumu hatırlar. */
+    root.classList.toggle('menu-closed', read() !== 'close');
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'menu-btn';
+      btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg>';
+      const icon = btn.querySelector('path');
+
+      const update = () => {
+        const closed = root.classList.contains('menu-closed');
+        icon.setAttribute('d', closed ? 'M4 7h16M4 12h16M4 17h16' : 'M6 6l12 12M18 6L6 18');
+        btn.title = closed ? 'Menüyü aç' : 'Menüyü kapat';
+        btn.setAttribute('aria-label', btn.title);
+      };
+
+      btn.addEventListener('click', () => {
+        save(root.classList.toggle('menu-closed') ? 'closed' : 'open');
+        update();
+      });
+
+      update();
+      document.body.prepend(btn);
+    });
+  })();
+</script>
+</head>
+<body>
+
+  <!-- Sticky Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">Sİ</div>
+        <div>
+          <h1>Sinyal İşleme Final Çalışma Rehberi</h1>
+          <div class="brand-sub">6 Sayfa • Açılır/Kapanır Detaylı Çözümler • Öğrenci No: 241305057 • MATLAB Yok</div>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn btn-emerald" id="btnGlobalSolutions" type="button">Tüm Cevapları Aç</button>
+        <button class="btn" id="btnShowAll" type="button">Tüm 6 Sayfayı Göster</button>
+        <button class="btn" id="btnTheme" type="button">Koyu Tema</button>
+        <button class="btn btn-primary" id="btnPrint" type="button">6 Sayfayı Yazdır / PDF</button>
+      </div>
+    </div>
+    <nav class="tabs-bar" aria-label="Sayfalar">
+      <button class="tab-btn active" data-page="page1" type="button"><span class="num">1</span> Ev Ödevi 1</button>
+      <button class="tab-btn" data-page="page2" type="button"><span class="num">2</span> Ev Ödevi 2</button>
+      <button class="tab-btn" data-page="page3" type="button"><span class="num">3</span> Ev Ödevi 3</button>
+      <button class="tab-btn" data-page="page4" type="button"><span class="num">4</span> Ev Ödevi 4</button>
+      <button class="tab-btn" data-page="page5" type="button"><span class="num">5</span> Formül Kağıdı</button>
+      <button class="tab-btn" data-page="page6" type="button"><span class="num">6</span> Konu Anlatımı &amp; Tuzaklar</button>
+    </nav>
+  </header>
+
+  <main class="container">
+
+    <!-- =================================================================== -->
+    <!-- SAYFA 1: EV ÖDEVİ 1                                                  -->
+    <!-- =================================================================== -->
+    <section id="page1" class="page-section active">
+      <div class="page-banner">
+        <span class="page-kicker">Sayfa 1 / 6 • Sürekli Zaman Fourier Serisi</span>
+        <h2>Ev Ödevi 1 — Periyodik Dalgalar ve Fourier Serisi</h2>
+        <p>Önce soruyu ve şekli gör, sonra tek tek veya topluca çözüm butonuna basarak her adımın nedenini ve formülünü incele.</p>
+        <div class="meta-pills">
+          <span class="meta-pill">Öğrenci No: 241305057</span>
+          <span class="meta-pill">$T = 57\text{ ms} = 0{,}057\text{ s}$</span>
+          <span class="meta-pill">$A = 7$</span>
+          <span class="meta-pill">$\omega_0 = \frac{2000\pi}{57} \approx 110{,}23\text{ rad/s}$</span>
+        </div>
+      </div>
+
+      <div class="page-toolbar">
+        <span class="page-toolbar-info">Sayfa 1 Çözüm Kontrolü (2 soru/bölüm)</span>
+        <div class="page-toolbar-btns">
+          <button class="btn btn-emerald" onclick="togglePageSolutions('page1', true)" type="button">Bu Sayfadaki Tüm Çözümleri Aç</button>
+          <button class="btn" onclick="togglePageSolutions('page1', false)" type="button">Bu Sayfadakileri Kapat</button>
+        </div>
+      </div>
+
+      <!-- Ödev 1 - Soru 1 -->
+      <article class="card">
+        <div class="card-header">
+          <h3 class="q-title"><span class="q-badge">Ödev 1 • Soru 1</span> Testere Dişi (Sawtooth) Dalgasının Fourier Serisi</h3>
+          <span class="tag-exam">Dalga Şekli Değişebilir</span>
+        </div>
+
+        <div class="question-box">
+          <strong>Soru:</strong> Şekilde verilen periyodik sinyalin periyodu öğrenci numaranızın son iki hanesi milisaniye ($T = 57\text{ ms}$) ve maksimum genliği öğrenci numaranızın son hanesi ($A = 7$) ise:<br />
+          <strong>a)</strong> Sinyalin matematiksel ifadesini ($f(t)$) yazınız.<br />
+          <strong>b)</strong> Sinyalin Fourier seri açılımını elde ediniz. <em>(c şıkkı MATLAB olduğu için hariçtir.)</em>
+        </div>
+
+        <div class="svg-box">
+          <svg viewBox="0 0 640 180" width="100%" style="max-width:620px;" aria-label="Ev Ödevi 1 Testere Dişi Dalga Şekli">
+            <line x1="25" y1="140" x2="615" y2="140" stroke="#64748b" stroke-width="1.8"/>
+            <polygon points="615,140 606,135 606,145" fill="#64748b"/>
+            <line x1="270" y1="160" x2="270" y2="16" stroke="#64748b" stroke-width="1.8"/>
+            <polygon points="270,16 265,25 275,25" fill="#64748b"/>
+            <text x="282" y="26" font-size="14" font-weight="700" font-style="italic" fill="currentColor">x(t)</text>
+            <text x="606" y="160" font-size="14" font-weight="700" font-style="italic" fill="currentColor">t</text>
+            <line x1="45" y1="52" x2="575" y2="52" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4,4"/>
+            <text x="255" y="48" text-anchor="end" font-size="12.5" font-weight="700" fill="#047857">A = 7</text>
+            <polyline points="50,140 123,52 123,140 196,52 196,140 270,52 270,140 344,52 344,140 418,52 418,140 492,52 492,140 566,52 566,140 595,106"
+                      fill="none" stroke="#16a34a" stroke-width="2.8"/>
+            <polygon points="270,140 344,52 344,140" fill="rgba(22,163,74,0.14)"/>
+            <text x="123" y="160" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">-2T</text>
+            <text x="196" y="160" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">-T</text>
+            <text x="270" y="160" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">0</text>
+            <text x="344" y="160" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">T = 57ms</text>
+            <text x="418" y="160" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">2T</text>
+            <text x="492" y="160" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">3T</text>
+          </svg>
+        </div>
+
+        <button class="sol-toggle-btn" type="button" aria-expanded="false">
+          <span>Çözümü Göster (Ana Formül + Adım Adım Anlatım)</span>
+          <span class="chev">▼</span>
+        </button>
+        <div class="sol-body">
+          <div class="main-formula">
+            <div class="label">Soruya Ait Ana Formüller</div>
+            $$f(t) = a_0 + \sum_{n=1}^{\infty}\big(a_n\cos(n\omega_0 t) + b_n\sin(n\omega_0 t)\big), \qquad \omega_0 = \frac{2\pi}{T}$$
+            $$a_0 = \frac{1}{T}\int_0^T f(t)\,dt, \qquad a_n = \frac{2}{T}\int_0^T f(t)\cos(n\omega_0 t)\,dt, \qquad b_n = \frac{2}{T}\int_0^T f(t)\sin(n\omega_0 t)\,dt$$
+          </div>
+
+          <div class="step">
+            <div class="step-title"><span class="step-num">a</span> Grafikteki Doğrunun Denklemini Yazma ($f(t)$)</div>
+            <div class="why-note"><strong>Buraya nasıl geliyoruz?</strong> $0$ ile $T$ arasında grafik düz bir çizgi: $(0,0)$ noktasından başlayıp $(T, A)$ noktasına çıkıyor. Orijinden geçen doğrunun denklemi $y = (\text{eğim})\cdot t$'dir. Eğim = dikey / yatay = $A/T$.</div>
+            <div class="math-block">
+              $$f(t) = \frac{A}{T}t = \frac{7}{0{,}057}t \approx 122{,}81\,t \quad (0 \le t &lt; 0{,}057\text{ s}), \qquad \omega_0 = \frac{2\pi}{0{,}057} = \frac{2000\pi}{57}\text{ rad/s}$$
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-title"><span class="step-num">b-1</span> Ortalama Değer ($a_0$) Hesabı</div>
+            <p>$a_0$, taralı üçgenin alanının taban uzunluğu $T$'ye bölümüdür (yani sinyalin ortalama yüksekliği):</p>
+            <div class="math-block">
+              $$a_0 = \frac{1}{T}\int_{0}^{T} \frac{A}{T}t\,dt = \frac{A}{T^2}\left[\frac{t^2}{2}\right]_{0}^{T} = \frac{A}{T^2}\cdot\frac{T^2}{2} = \frac{A}{2} = \frac{7}{2} = 3{,}5$$
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-title"><span class="step-num">b-2</span> Kosinüs Katsayıları ($a_n$) — Kısmi İntegrasyon</div>
+            <div class="why-note"><strong>Neden kısmi integrasyon?</strong> İntegralin içinde iki farklı fonksiyonun çarpımı var ($t$ ile $\cos$). Kural: $\int u\,dv = u\cdot v - \int v\,du$. Burada türevini alınca yok olan $u = t$'yi seçeriz ($du=dt$); kalan $dv = \cos(n\omega_0 t)dt \implies v = \frac{\sin(n\omega_0 t)}{n\omega_0}$.</div>
+            <div class="math-block">
+              $$a_n = \frac{2}{T}\int_{0}^{T} \frac{A}{T}t\cos(n\omega_0 t)\,dt = \frac{2A}{T^2}\left[\frac{t\sin(n\omega_0 t)}{n\omega_0} + \frac{\cos(n\omega_0 t)}{n^2\omega_0^2}\right]_{0}^{T}$$
+            </div>
+            <p>Şimdi üst sınır $t=T$ (burada $\omega_0 T = 2\pi$ olur!) ve alt sınır $t=0$ değerlerini yerine koyuyoruz. $\sin(2\pi n)=0$ ve $\cos(2\pi n)=\cos(0)=1$ olduğu için:</p>
+            <div class="math-block">
+              $$a_n = \frac{2A}{T^2}\left[\left(0 + \frac{1}{n^2\omega_0^2}\right) - \left(0 + \frac{1}{n^2\omega_0^2}\right)\right] = 0$$
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-title"><span class="step-num">b-3</span> Sinüs Katsayıları ($b_n$) — Kısmi İntegrasyon</div>
+            <p>Aynı şekilde $u=t \implies du=dt$ ve $dv = \sin(n\omega_0 t)dt \implies v = -\frac{\cos(n\omega_0 t)}{n\omega_0}$ seçiyoruz:</p>
+            <div class="math-block">
+              $$b_n = \frac{2A}{T^2}\left[-\frac{t\cos(n\omega_0 t)}{n\omega_0} + \frac{\sin(n\omega_0 t)}{n^2\omega_0^2}\right]_{0}^{T} = \frac{2A}{T^2}\left[\left(-\frac{T\cdot 1}{n\omega_0} + 0\right) - (0 + 0)\right] = -\frac{2A}{n(\omega_0 T)}$$
+            </div>
+            <p>$\omega_0 T = 2\pi$ yerine yazılıp $2$'ler sadeleştirilir:</p>
+            <div class="math-block">$$b_n = -\frac{2A}{n(2\pi)} = -\frac{A}{n\pi} = -\frac{7}{n\pi}$$</div>
+          </div>
+
+          <div class="result-box">
+            <div class="label">Sonuç</div>
+            $$f(t) = 3{,}5 - \frac{7}{\pi}\sum_{n=1}^{\infty}\frac{1}{n}\sin\!\left(\frac{2000\pi n}{57}t\right)$$
+          </div>
+        </div>
+      </article>
+
+      <!-- Sınav Sorumluluğu: Kare & Üçgen -->
+      <article class="card">
+        <div class="card-header">
+          <h3 class="q-title"><span class="q-badge">Sınav Tamamlayıcısı</span> Kare ve Üçgensel Dalga Karşılıkları ($0 \to A$, $A=7$)</h3>
+          <span class="tag-exam">3 Dalga Tipinden Sorumlusun</span>
+        </div>
+        <div class="svg-box">
+          <svg viewBox="0 0 680 140" width="100%" style="max-width:660px;" aria-label="Kare ve Üçgensel Dalga">
+            <g transform="translate(20,10)">
+              <text x="145" y="14" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Kare Dalga (0 → A)</text>
+              <line x1="15" y1="100" x2="290" y2="100" stroke="#94a3b8" stroke-width="1.5"/>
+              <line x1="40" y1="22" x2="40" y2="112" stroke="#94a3b8" stroke-width="1.5"/>
+              <polyline points="40,38 100,38 100,100 160,100 160,38 220,38 220,100 280,100" fill="none" stroke="#047857" stroke-width="2.6"/>
+              <text x="24" y="43" font-size="11" font-weight="700" fill="#047857">A</text>
+              <text x="92" y="118" font-size="11" fill="currentColor">T/2</text><text x="156" y="118" font-size="11" fill="currentColor">T</text>
+            </g>
+            <g transform="translate(360,10)">
+              <text x="145" y="14" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Üçgensel Dalga (0 → A)</text>
+              <line x1="15" y1="100" x2="290" y2="100" stroke="#94a3b8" stroke-width="1.5"/>
+              <line x1="40" y1="22" x2="40" y2="112" stroke="#94a3b8" stroke-width="1.5"/>
+              <polyline points="40,100 100,38 160,100 220,38 280,100" fill="none" stroke="#b45309" stroke-width="2.6"/>
+              <text x="24" y="43" font-size="11" font-weight="700" fill="#b45309">A</text>
+              <text x="92" y="118" font-size="11" fill="currentColor">T/2</text><text x="156" y="118" font-size="11" fill="currentColor">T</text>
+            </g>
+          </svg>
+        </div>
+        <button class="sol-toggle-btn" type="button" aria-expanded="false">
+          <span>Kare &amp; Üçgensel Dalga Katsayı Tablosunu Göster</span>
+          <span class="chev">▼</span>
+        </button>
+        <div class="sol-body">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Dalga Tipi</th><th>$a_0$</th><th>$a_n$ ($n\ge 1$)</th><th>$b_n$ ($n\ge 1$)</th><th>Seri Açılımı ($A=7$)</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Kare Dalga</strong></td><td>$3{,}5$</td><td>$0$</td><td>$\frac{2A}{n\pi} = \frac{14}{n\pi}$ ($n$ tek)</td><td>$3{,}5 + \frac{14}{\pi}\sum_{n=1,3,5,\dots}^{\infty}\frac{1}{n}\sin(n\omega_0 t)$</td></tr>
+                <tr><td><strong>Üçgensel Dalga</strong></td><td>$3{,}5$</td><td>$-\frac{4A}{n^2\pi^2} = -\frac{28}{n^2\pi^2}$ ($n$ tek)</td><td>$0$</td><td>$3{,}5 - \frac{28}{\pi^2}\sum_{n=1,3,5,\dots}^{\infty}\frac{1}{n^2}\cos(n\omega_0 t)$</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+      <div class="page-nav">
+        <span></span>
+        <button class="btn btn-primary" onclick="goToPage('page2')" type="button">Sonraki: Sayfa 2 — Ev Ödevi 2 →</button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SAYFA 2: EV ÖDEVİ 2                                                  -->
+    <!-- =================================================================== -->
+    <section id="page2" class="page-section">
+      <div class="page-banner">
+        <span class="page-kicker">Sayfa 2 / 6 • Periyodiklik, Fazörler, CTFT ve RLC Devre Analizi</span>
+        <h2>Ev Ödevi 2 — Açılır/Kapanır Detaylı Çözümler</h2>
+        <p>Her sorunun çözümünü tek tek açabilir ya da aşağıdaki butonla sayfadaki tüm çözümleri tek seferde görüntüleyebilirsin.</p>
+      </div>
+
+      <div class="page-toolbar">
+        <span class="page-toolbar-info">Sayfa 2 Çözüm Kontrolü (5 soru)</span>
+        <div class="page-toolbar-btns">
+          <button class="btn btn-emerald" onclick="togglePageSolutions('page2', true)" type="button">Bu Sayfadaki Tüm Çözümleri Aç</button>
+          <button class="btn" onclick="togglePageSolutions('page2', false)" type="button">Bu Sayfadakileri Kapat</button>
+        </div>
+      </div>
+
+      <!-- Ödev 2 - Soru 1 -->
+      <article class="card">
+        <div class="card-header"><h3 class="q-title"><span class="q-badge">Ödev 2 • Soru 1</span> Sürekli Zaman Toplam Sinyalin Periyodikliği</h3></div>
+        <div class="question-box">
+          <strong>Soru:</strong> $x(t) = 2\sin(5\pi t)$ ve $y(t) = 3\cos(25t - 30^\circ)$ sinyallerinin periyotlarını bulunuz. $z(t) = x(t) + y(t)$ sinyali periyodik midir?
+        </div>
+        <button class="sol-toggle-btn" type="button" aria-expanded="false"><span>Çözümü Göster</span><span class="chev">▼</span></button>
+        <div class="sol-body">
+          <div class="main-formula">
+            <div class="label">Ana Formül</div>
+            $$T = \frac{2\pi}{\omega}, \qquad \text{Toplam periyodik } \iff \frac{T_1}{T_2} \in \mathbb{Q} \text{ (iki tam sayının oranı olabilmeli)}$$
+          </div>
+          <div class="why-note"><strong>Mantık:</strong> İki saat aynı anda çalmaya başlasın. Biri $T_1$ saniyede bir, diğeri $T_2$ saniyede bir çalıyorsa tekrar aynı anda çalmaları için $T_1/T_2$ kesirli (rasyonel) sayı olmalıdır. İçinde $\pi$ kalırsa asla tekrar aynı ana denk gelmezler!</div>
+          <div class="math-block">
+            $$T_1 = \frac{2\pi}{5\pi} = \frac{2}{5} = 0{,}4\text{ s}, \qquad T_2 = \frac{2\pi}{25} \approx 0{,}2513\text{ s}$$
+            $$\frac{T_1}{T_2} = \frac{2/5}{2\pi/25} = \frac{2}{5}\cdot\frac{25}{2\pi} = \frac{5}{\pi} \notin \mathbb{Q}$$
+          </div>
+          <div class="result-box"><div class="label">Sonuç</div>Oran irrasyonel ($\pi$ gitmedi) olduğu için $z(t)$ <strong>periyodik değildir</strong>.</div>
+        </div>
+      </article>
+
+      <!-- Ödev 2 - Soru 2 -->
+      <article class="card">
+        <div class="card-header"><h3 class="q-title"><span class="q-badge">Ödev 2 • Soru 2a</span> Fazör Yöntemi ile Sinüzoid Toplama</h3></div>
+        <div class="question-box">
+          <strong>Soru:</strong> $x(t) = 5\cos(500t - 45^\circ) + 3\cos(500t + 90^\circ)$ sinyalini fazör yöntemiyle tek bir kosinüs haline getiriniz. <em>(2b ve 2c MATLAB hariç.)</em>
+        </div>
+        <button class="sol-toggle-btn" type="button" aria-expanded="false"><span>Çözümü Göster</span><span class="chev">▼</span></button>
+        <div class="sol-body">
+          <div class="main-formula">
+            <div class="label">Ana Formül</div>
+            $$A\cos(\omega t + \phi) \leftrightarrow A\angle\phi = A\cos\phi + j A\sin\phi \quad\text{ve}\quad a+jb \implies |\mathbf{X}|=\sqrt{a^2+b^2},\; \theta=\arctan(b/a)$$
+          </div>
+          <div class="why-note"><strong>Neden kartezyen ($a+jb$) forma geçiyoruz?</strong> Kutupsal ($5\angle -45^\circ + 3\angle 90^\circ$) sayılar doğrudan toplanamaz! Önce $x$ (reel) ve $y$ (sanal) bileşenlerine ayırıp toplar, sonra tekrar genlik ve açıya çeviririz.</div>
+          <div class="math-block">
+            $$\mathbf{X}_1 = 5\cos(-45^\circ) + j5\sin(-45^\circ) = 3{,}5355 - j3{,}5355$$
+            $$\mathbf{X}_2 = 3\cos(90^\circ) + j3\sin(90^\circ) = 0 + j3$$
+            $$\mathbf{X} = \mathbf{X}_1 + \mathbf{X}_2 = (3{,}5355+0) + j(-3{,}5355+3) = 3{,}5355 - j0{,}5355$$
+            $$|\mathbf{X}| = \sqrt{3{,}5355^2 + (-0{,}5355)^2} \approx 3{,}58, \qquad \theta = \arctan\!\left(\frac{-0{,}5355}{3{,}5355}\right) \approx -8{,}61^\circ$$
+          </div>
+          <div class="result-box"><div class="label">Sonuç</div>$$x(t) \approx 3{,}58\cos(500t - 8{,}61^\circ)$$</div>
+        </div>
+      </article>
+
+      <!-- Ödev 2 - Soru 3 -->
+      <article class="card">
+        <div class="card-header"><h3 class="q-title"><span class="q-badge">Ödev 2 • Soru 3</span> CTFT — $t$ ile Çarpım Özelliği</h3></div>
+        <div class="question-box"><strong>Soru:</strong> $y(t) = t\,e^{-3t}u(t)$ sinyalinin Fourier dönüşümünü $x(t) = e^{-3t}u(t)$ üzerinden bulunuz.</div>
+        <button class="sol-toggle-btn" type="button" aria-expanded="false"><span>Çözümü Göster</span><span class="chev">▼</span></button>
+        <div class="sol-body">
+          <div class="main-formula">
+            <div class="label">Ana Formüller</div>
+            $$e^{-at}u(t) \leftrightarrow \frac{1}{a+j\omega}, \qquad t\,x(t) \leftrightarrow j\frac{dX(j\omega)}{d\omega}$$
+          </div>
+          <p>1) $a=3$ için $X(j\omega) = (3 + j\omega)^{-1}$ yazılır.<br />
+          2) $\omega$'ya göre türev alırken üs ($-1$) başa iner, üs $1$ azalır ($-2$) ve içinin $\omega$'ya göre türevi ($j$) ile çarpılır:</p>
+          <div class="math-block">
+            $$\frac{dX(j\omega)}{d\omega} = (-1)(3+j\omega)^{-2}\cdot j = \frac{-j}{(3+j\omega)^2}$$
+            $$Y(j\omega) = j\cdot\frac{-j}{(3+j\omega)^2} = \frac{-j^2}{(3+j\omega)^2} = \frac{-(-1)}{(3+j\omega)^2} = \frac{1}{(3+j\omega)^2}$$
+          </div>
+          <div class="result-box"><div class="label">Sonuç</div>$$Y(j\omega) = \frac{1}{(3 + j\omega)^2}$$</div>
+        </div>
+      </article>
+
+      <!-- Ödev 2 - Soru 4 -->
+      <article class="card">
+        <div class="card-header"><h3 class="q-title"><span class="q-badge">Ödev 2 • Soru 4</span> CTFT — Frekans Kaydırma Özelliği</h3></div>
+        <div class="question-box"><strong>Soru:</strong> $y(t) = e^{-3|t|}e^{j2t}$ sinyalinin Fourier dönüşümünü $x(t) = e^{-3|t|}$ üzerinden bulunuz.</div>
+        <button class="sol-toggle-btn" type="button" aria-expanded="false"><span>Çözümü Göster</span><span class="chev">▼</span></button>
+        <div class="sol-body">
+          <div class="main-formula">
+            <div class="label">Ana Formüller</div>
+            $$e^{-a|t|} \leftrightarrow \frac{2a}{a^2+\omega^2}, \qquad e^{j\omega_0 t}x(t) \leftrightarrow X(j(\omega - \omega_0))$$
+          </div>
+          <p>1) $a=3$ yazınca $X(j\omega) = \frac{2(3)}{3^2+\omega^2} = \frac{6}{9+\omega^2}$.<br />
+          2) Zamanda $e^{j2t}$ ile çarpmak ($\omega_0 = 2$), frekansta her $\omega$ yerine $\omega - 2$ yazmak demektir:</p>
+          <div class="math-block">$$Y(j\omega) = X(j(\omega - 2)) = \frac{6}{9 + (\omega - 2)^2}$$</div>
+          <div class="result-box"><div class="label">Sonuç</div>$$Y(j\omega) = \frac{6}{9 + (\omega - 2)^2}$$</div>
+        </div>
+      </article>
+
+      <!-- Ödev 2 - Soru 5 (RLC Devresi) -->
+      <article class="card">
+        <div class="card-header">
+          <h3 class="q-title"><span class="q-badge">Ödev 2 • Soru 5</span> RLC Devresi — Fazör ve Zaman Domeni Çözümü</h3>
+          <span class="tag-exam">Sınavda Çıkabilir!</span>
+        </div>
+        <div class="question-box">
+          <strong>Soru:</strong> Aşağıda verilen devredeki elemanların gerilimlerini ve akımlarını zaman domeninde ve fazör domende elde ediniz.
+        </div>
+        <div class="svg-box">
+          <svg viewBox="0 0 600 200" width="100%" style="max-width:580px;" aria-label="Ev Ödevi 2 Soru 5 RLC Devresi">
+            <line x1="100" y1="40" x2="165" y2="40" stroke="currentColor" stroke-width="2"/>
+            <polygon points="148,40 138,35 138,45" fill="#3730a3"/>
+            <text x="135" y="29" font-size="11.5" font-weight="700" fill="#3730a3">i_L(t)</text>
+            <path d="M165,40 C165,18 185,18 185,40 C185,18 205,18 205,40 C205,18 225,18 225,40 C225,18 245,18 245,40" fill="none" stroke="#3730a3" stroke-width="2.6"/>
+            <text x="205" y="16" text-anchor="middle" font-size="12.5" font-weight="700" fill="#3730a3">L = 40 mH</text>
+            <line x1="245" y1="40" x2="465" y2="40" stroke="currentColor" stroke-width="2"/>
+            <circle cx="330" cy="40" r="4" fill="#b45309"/>
+            <text x="330" y="25" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">v(t) = v_R = v_C</text>
+            <line x1="100" y1="170" x2="465" y2="170" stroke="currentColor" stroke-width="2"/>
+            <circle cx="330" cy="170" r="4" fill="currentColor"/>
+            <line x1="100" y1="40" x2="100" y2="78" stroke="currentColor" stroke-width="2"/>
+            <circle cx="100" cy="105" r="27" fill="none" stroke="#047857" stroke-width="2.4"/>
+            <path d="M86,105 Q93,91 100,105 T114,105" fill="none" stroke="#047857" stroke-width="2.2"/>
+            <text x="80" y="82" font-size="15" font-weight="800" fill="#047857">+</text>
+            <line x1="100" y1="132" x2="100" y2="170" stroke="currentColor" stroke-width="2"/>
+            <text x="48" y="99" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">u(t)</text>
+            <text x="48" y="119" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">100sin(250t)</text>
+            <line x1="330" y1="40" x2="330" y2="74" stroke="currentColor" stroke-width="2"/>
+            <rect x="319" y="74" width="22" height="60" fill="none" stroke="#b45309" stroke-width="2.4" rx="2"/>
+            <line x1="330" y1="134" x2="330" y2="170" stroke="currentColor" stroke-width="2"/>
+            <text x="308" y="106" text-anchor="end" font-size="12.5" font-weight="700" fill="#b45309">R = 5 Ω</text>
+            <line x1="465" y1="40" x2="465" y2="95" stroke="currentColor" stroke-width="2"/>
+            <line x1="440" y1="95" x2="490" y2="95" stroke="#be123c" stroke-width="2.8"/>
+            <line x1="440" y1="111" x2="490" y2="111" stroke="#be123c" stroke-width="2.8"/>
+            <line x1="465" y1="111" x2="465" y2="170" stroke="currentColor" stroke-width="2"/>
+            <text x="498" y="102" font-size="12.5" font-weight="700" fill="#be123c">C = 400 μF</text>
+          </svg>
+        </div>
+        <button class="sol-toggle-btn" type="button" aria-expanded="false"><span>Çözümü Göster (Fazör + Zaman Domeni Tam Adımlar)</span><span class="chev">▼</span></button>
+        <div class="sol-body">
+          <div class="main-formula">
+            <div class="label">Ana Formüller</div>
+            $$Z_R = R, \quad Z_L = j\omega L, \quad Z_C = \frac{1}{j\omega C} = -\frac{j}{\omega C}, \quad \mathbf{V}=\mathbf{I}Z \quad|\quad v_L = L i_L',\; i_C = C v_C'$$
+          </div>
+          <div class="step">
+            <div class="step-title"><span class="step-num">1</span> Kaynağı Kosinüse Çevirme ve Empedanslar ($\omega = 250$)</div>
+            <p>Fazör kuralı gereği $\sin(250t) = \cos(250t - 90^\circ) \implies \mathbf{U} = 100\angle(-90^\circ) = -j100\text{ V}$.</p>
+            <div class="math-block">
+              $$Z_R = 5\,\Omega, \quad Z_L = j(250)(0{,}04) = j10\,\Omega, \quad Z_C = \frac{1}{j(250)(400\times 10^{-6})} = -j10\,\Omega$$
+              $$Z_{RC} = \frac{5(-j10)}{5-j10} = \frac{-j50(5+j10)}{125} = 4 - j2\,\Omega \implies Z_{\text{eş}} = j10 + (4-j2) = 4 + j8\,\Omega$$
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-title"><span class="step-num">2</span> Akım ve Gerilim Fazörleri</div>
+            <div class="math-block">
+              $$\mathbf{I}_L = \frac{-j100}{4+j8} = \frac{-j100(4-j8)}{80} = -10 - j5\text{ A} \approx 11{,}18\angle(-153{,}43^\circ)\text{ A}$$
+              $$\mathbf{V}_L = (-10-j5)(j10) = 50 - j100\text{ V}, \qquad \mathbf{V}_R = \mathbf{V}_C = \mathbf{U} - \mathbf{V}_L = -50\text{ V}$$
+              $$\mathbf{I}_R = \frac{-50}{5} = -10\text{ A}, \qquad \mathbf{I}_C = \frac{-50}{-j10} = -j5\text{ A}$$
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-title"><span class="step-num">3</span> Zaman Domeni Diferansiyel Denklemi</div>
+            <p>$LC v'' + \frac{L}{R}v' + v = 100\sin(250t) \implies v'' + 500v' + 62500v = 6{,}25\times 10^6\sin(250t)$. Homojen çözüm $v_h(t) = (C_1+C_2 t)e^{-250t} \to 0$ sönümlenir; kalıcı hal fazör sonucuyla birebir aynıdır:</p>
+            <div class="result-box">
+              <div class="label">Sonuç — Kalıcı Hal Zaman Domeni</div>
+              $v_R(t)=v_C(t)=-50\cos(250t)\text{ V}$, &nbsp; $v_L(t)=50\cos(250t)+100\sin(250t)\text{ V}$<br />
+              $i_R(t)=-10\cos(250t)\text{ A}$, &nbsp; $i_C(t)=5\sin(250t)\text{ A}$, &nbsp; $i_L(t)=-10\cos(250t)+5\sin(250t)\text{ A}$.
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <div class="page-nav">
+        <button class="btn" onclick="goToPage('page1')" type="button">← Önceki: Sayfa 1</button>
+        <button class="btn btn-primary" onclick="goToPage('page3')" type="button">Sonraki: Sayfa 3 — Ev Ödevi 3 →</button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SAYFA 3: EV ÖDEVİ 3                                                  -->
+    <!-- =================================================================== -->
+    <section id="page3" class="page-section">
+      <div class="page-banner">
+        <span class="page-kicker">Sayfa 3 / 6 • Güç, Ayrık Periyodiklik, Konvolüsyon ve Sistem Özellikleri</span>
+        <h2>Ev Ödevi 3 — Şekilli ve Açılır/Kapanır Detaylı Çözümler</h2>
+        <p>Konvolüsyonun sınır mantığı, çubuk grafikleri, $u[-k]$ kesişimi ve 6 sistem özelliğinin tam ispatları.</p>
+      </div>
+
+      <div class="page-toolbar">
+        <span class="page-toolbar-info">Sayfa 3 Çözüm Kontrolü (5 soru)</span>
+        <div class="page-toolbar-btns">
+          <button class="btn btn-emerald" onclick="togglePageSolutions('page3', true)" type="button">Bu Sayfadaki Tüm Çözümleri Aç</button>
+          <button class="btn" onclick="togglePageSolutions('page3', false)" type="button">Bu Sayfadakileri Kapat</button>
+        </div>
+      </div>
+
+      <!-- Ödev 3 - Soru 1 -->
+      <article class="card">
+        <div class="card-header"><h3 class="q-title"><span class="q-badge">Ödev 3 • Soru 1</span> Periyodik Sinyalin Gücü</h3></div>
+        <div class="question-box"><strong>Soru:</strong> $x(t) = 6\sin(2\pi t)$ sürekli zamanlı sinyalinin periyodunu ve sinyal gücünü bulunuz.</div>
+        <button class="sol-toggle-btn" type="button" aria-expanded="false"><span>Çözümü Göster</span><span class="chev">▼</span></button>
+        <div class="sol-body">
+          <div class="main-formula"><div class="label">Ana Formüller</div>$$T = \frac{2\pi}{\omega_0}, \qquad P = \frac{1}{T}\int_0^T |x(t)|^2 dt, \qquad \sin^2\alpha = \frac{1-\cos(2\alpha)}{2}$$</div>
+          <div class="math-block">
+            $$T = \frac{2\pi}{2\pi} = 1\text{ s}, \qquad P = \int_0^1 36\sin^2(2\pi t)\,dt = 18\int_0^1 (1-\cos(4\pi t))\,dt = 18\left[t - \frac{\sin(4\pi t)}{4\pi}\right]_0^1 = 18$$
+          </div>
+          <div class="result-box"><div class="label">Sonuç</div>$T = 1\text{ s}$, &nbsp; $P = 18$ (Kısa kontrol: $A^2/2 = 6^2/2 = 18$).</div>
+        </div>
+      </article>
+
+      <!-- Ödev 3 - Soru 2 -->
+      <article class="card">
+        <div class="card-header"><h3 class="q-title"><span class="q-badge">Ödev 3 • Soru 2</span> Ayrık Zaman Periyodiklik Testi</h3></div>
+        <div class="question-box"><strong>Soru:</strong> $x_1[n]=\cos(\frac{\pi n}{5})$, $x_2[n]=\cos(\frac{2n}{3})$, $x_3[n]=2e^{j\pi n/4}$, $x_4[n]=4e^{j5n/2}$ sinyallerinin periyodikliğini ve temel periyodunu ($N$) bulunuz.</div>
+        <button class="sol-toggle-btn" type="button" aria-expanded="false"><span>Çözümü Göster</span><span class="chev">▼</span></button>
+        <div class="sol-body">
+          <div class="main-formula"><div class="label">Ana Formül</div>$$\frac{\Omega_0}{2\pi} = \frac{k}{N} \in \mathbb{Q} \quad\text{(En sade kesrin paydası } N \text{ olur; } \pi \text{ gitmiyorsa periyodik değildir!)}$$</div>
+          <ul>
+            <li>$x_1[n]$: $\frac{\pi/5}{2\pi} = \frac{1}{10} \implies$ <span class="pill-yes">Periyodik, $N=10$</span></li>
+            <li>$x_2[n]$: $\frac{2/3}{2\pi} = \frac{1}{3\pi} \notin \mathbb{Q} \implies$ <span class="pill-no">Periyodik değil</span></li>
+            <li>$x_3[n]$: $\frac{\pi/4}{2\pi} = \frac{1}{8} \implies$ <span class="pill-yes">Periyodik, $N=8$</span></li>
+            <li>$x_4[n]$: $\frac{5/2}{2\pi} = \frac{5}{4\pi} \notin \mathbb{Q} \implies$ <span class="pill-no">Periyodik değil</span></li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- Ödev 3 - Soru 3 -->
+      <article class="card">
+        <div class="card-header">
+          <h3 class="q-title"><span class="q-badge">Ödev 3 • Soru 3</span> Ayrık Zaman LTI Konvolüsyon ($y[n]=x[n]*h[n]$)</h3>
+          <span class="tag-exam">Ödev PDF Şekilli</span>
+        </div>
+        <div class="question-box"><strong>Soru:</strong> $x[-2]=1,\ x[0]=2,\ x[3]=-1$ ve $h[0]=1,\ h[1]=0{,}5,\ h[2]=0{,}25$ için $y[n] = x[n]*h[n]$ hesaplayınız ve çiziniz.</div>
+        <div class="svg-box">
+          <svg viewBox="0 0 720 150" width="100%" style="max-width:700px;" aria-label="Ödev 3 Soru 3 x[n] ve h[n]">
+            <g transform="translate(15,10)">
+              <text x="155" y="14" text-anchor="middle" font-size="13" font-weight="800" fill="#3730a3">x[n]</text>
+              <line x1="15" y1="92" x2="310" y2="92" stroke="#64748b" stroke-width="1.6"/>
+              <circle cx="45" cy="92" r="3" fill="#64748b"/><circle cx="125" cy="92" r="3" fill="#64748b"/>
+              <circle cx="205" cy="92" r="3" fill="#64748b"/><circle cx="245" cy="92" r="3" fill="#64748b"/>
+              <line x1="85" y1="92" x2="85" y2="58" stroke="#3730a3" stroke-width="2.6"/><circle cx="85" cy="58" r="4.5" fill="#3730a3"/>
+              <text x="85" y="50" text-anchor="middle" font-size="11" font-weight="700" fill="#3730a3">1</text><text x="85" y="109" text-anchor="middle" font-size="11" fill="currentColor">-2</text>
+              <line x1="165" y1="92" x2="165" y2="24" stroke="#3730a3" stroke-width="2.6"/><circle cx="165" cy="24" r="4.5" fill="#3730a3"/>
+              <text x="165" y="17" text-anchor="middle" font-size="11" font-weight="700" fill="#3730a3">2</text><text x="165" y="109" text-anchor="middle" font-size="11" fill="currentColor">0</text>
+              <line x1="285" y1="92" x2="285" y2="126" stroke="#be123c" stroke-width="2.6"/><circle cx="285" cy="126" r="4.5" fill="#be123c"/>
+              <text x="285" y="139" text-anchor="middle" font-size="11" font-weight="700" fill="#be123c">-1</text><text x="285" y="84" text-anchor="middle" font-size="11" fill="currentColor">3</text>
+            </g>
+            <text x="360" y="92" text-anchor="middle" font-size="28" font-weight="800" fill="currentColor">*</text>
+            <g transform="translate(395,10)">
+              <text x="150" y="14" text-anchor="middle" font-size="13" font-weight="800" fill="#047857">h[n]</text>
+              <line x1="15" y1="92" x2="295" y2="92" stroke="#64748b" stroke-width="1.6"/>
+              <circle cx="55" cy="92" r="3" fill="#64748b"/><circle cx="95" cy="92" r="3" fill="#64748b"/><circle cx="255" cy="92" r="3" fill="#64748b"/>
+              <line x1="135" y1="92" x2="135" y2="32" stroke="#047857" stroke-width="2.6"/><circle cx="135" cy="32" r="4.5" fill="#047857"/>
+              <text x="135" y="24" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">1</text><text x="135" y="109" text-anchor="middle" font-size="11" fill="currentColor">0</text>
+              <line x1="175" y1="92" x2="175" y2="62" stroke="#047857" stroke-width="2.6"/><circle cx="175" cy="62" r="4.5" fill="#047857"/>
+              <text x="175" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">0,5</text><text x="175" y="109" text-anchor="middle" font-size="11" fill="currentColor">1</text>
+              <line x1="215" y1="92" x2="215" y2="77" stroke="#047857" stroke-width="2.6"/><circle cx="215" cy="77" r="4.5" fill="#047857"/>
+              <text x="215" y="69" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">0,25</text><text x="215" y="109" text-anchor="middle" font-size="11" fill="currentColor">2</text>
+            </g>
+          </svg>
+        </div>
+        <button class="sol-toggle-btn" type="button" aria-expanded="false"><span>Çözümü Göster (Adım Adım + Çıkış Grafiği)</span><span class="chev">▼</span></button>
+        <div class="sol-body">
+          <div class="main-formula">
+            <div class="label">Ana Formül</div>
+            $$y[n] = \sum_{k=-\infty}^{\infty} x[k]\,h[n-k], \qquad n_{\min} = -2+0 = -2, \qquad n_{\max} = 3+2 = 5$$
+          </div>
+          <div class="why-note"><strong>Nasıl kolay hesaplarız?</strong> $x[k]$ sadece 3 yerde sıfırdan farklı ($k=-2, 0, 3$). Yani toplamda sadece 3 terim yaşar: $y[n] = 1\cdot h[n+2] + 2\cdot h[n] - 1\cdot h[n-3]$. Şimdi $n=-2$'den $5$'e tek tek yerine koyuyoruz:</div>
+          <div class="math-block">
+            $$y[-2] = h[0] = 1, \quad y[-1] = h[1] = 0{,}5, \quad y[0] = h[2] + 2h[0] = 0{,}25 + 2 = 2{,}25$$
+            $$y[1] = 2h[1] = 1, \quad y[2] = 2h[2] = 0{,}5, \quad y[3] = -h[0] = -1, \quad y[4] = -h[1] = -0{,}5, \quad y[5] = -h[2] = -0{,}25$$
+          </div>
+          <div class="svg-box">
+            <svg viewBox="0 0 640 165" width="100%" style="max-width:620px;" aria-label="y[n] çıkış çubuk grafiği">
+              <text x="320" y="16" text-anchor="middle" font-size="13" font-weight="800" fill="#047857">Çıkış Sinyali: y[n]</text>
+              <line x1="35" y1="108" x2="610" y2="108" stroke="#64748b" stroke-width="1.6"/>
+              <line x1="90" y1="108" x2="90" y2="74" stroke="#047857" stroke-width="2.6"/><circle cx="90" cy="74" r="4.5" fill="#047857"/><text x="90" y="66" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">1</text><text x="90" y="125" text-anchor="middle" font-size="11" fill="currentColor">-2</text>
+              <line x1="155" y1="108" x2="155" y2="91" stroke="#047857" stroke-width="2.6"/><circle cx="155" cy="91" r="4.5" fill="#047857"/><text x="155" y="83" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">0,5</text><text x="155" y="125" text-anchor="middle" font-size="11" fill="currentColor">-1</text>
+              <line x1="220" y1="108" x2="220" y2="32" stroke="#047857" stroke-width="2.6"/><circle cx="220" cy="32" r="4.5" fill="#047857"/><text x="220" y="24" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">2,25</text><text x="220" y="125" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">0</text>
+              <line x1="285" y1="108" x2="285" y2="74" stroke="#047857" stroke-width="2.6"/><circle cx="285" cy="74" r="4.5" fill="#047857"/><text x="285" y="66" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">1</text><text x="285" y="125" text-anchor="middle" font-size="11" fill="currentColor">1</text>
+              <line x1="350" y1="108" x2="350" y2="91" stroke="#047857" stroke-width="2.6"/><circle cx="350" cy="91" r="4.5" fill="#047857"/><text x="350" y="83" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">0,5</text><text x="350" y="125" text-anchor="middle" font-size="11" fill="currentColor">2</text>
+              <line x1="415" y1="108" x2="415" y2="142" stroke="#be123c" stroke-width="2.6"/><circle cx="415" cy="142" r="4.5" fill="#be123c"/><text x="415" y="156" text-anchor="middle" font-size="11" font-weight="700" fill="#be123c">-1</text><text x="415" y="99" text-anchor="middle" font-size="11" fill="currentColor">3</text>
+              <line x1="480" y1="108" x2="480" y2="125" stroke="#be123c" stroke-width="2.6"/><circle cx="480" cy="125" r="4.5" fill="#be123c"/><text x="480" y="141" text-anchor="middle" font-size="11" font-weight="700" fill="#be123c">-0,5</text><text x="480" y="99" text-anchor="middle" font-size="11" fill="currentColor">4</text>
+              <line x1="545" y1="108" x2="545" y2="117" stroke="#be123c" stroke-width="2.6"/><circle cx="545" cy="117" r="4.5" fill="#be123c"/><text x="545" y="135" text-anchor="middle" font-size="11" font-weight="700" fill="#be123c">-0,25</text><text x="545" y="99" text-anchor="middle" font-size="11" fill="currentColor">5</text>
+            </svg>
+          </div>
+          <div class="result-box"><div class="label">Sağlama</div>$\sum x = 2$, $\sum h = 1{,}75 \implies \sum y = 2\times 1{,}75 = 3{,}5$. Bulduğumuz değerlerin toplamı da $3{,}5$.</div>
+        </div>
+      </article>
+
+      <!-- Ödev 3 - Soru 4 -->
+      <article class="card">
+        <div class="card-header"><h3 class="q-title"><span class="q-badge">Ödev 3 • Soru 4</span> Sonsuz Uzunluklu Sinyallerde Konvolüsyon ($y[-2]$)</h3></div>
+        <div class="question-box"><strong>Soru:</strong> $x[n] = 2^n u[-n]$ ve $h[n] = u[-n]$ için $y[-2]$ değerini hesaplayınız.</div>
+        <button class="sol-toggle-btn" type="button" aria-expanded="false"><span>Çözümü Göster (Sınır Kesişimi Şekilli)</span><span class="chev">▼</span></button>
+        <div class="sol-body">
+          <div class="main-formula"><div class="label">Ana Formül</div>$$y[-2] = \sum_{k=-\infty}^{\infty} x[k]\,h[-2-k] = \sum_{k=-\infty}^{\infty} 2^k\,u[-k]\,u[k+2]$$</div>
+          <div class="why-note"><strong>$u[k+2]$ nereden geldi?</strong> $h[n]=u[-n]$ olduğundan $n$ yerine $(-2-k)$ yazdık: $u[-(-2-k)] = u[k+2]$. Birim basamak $u[\text{iç}]$, içi $\ge 0$ olduğunda $1$, aksi halde $0$'dır:<br />
+          • $u[-k] = 1 \iff -k \ge 0 \iff k \le 0$<br />
+          • $u[k+2] = 1 \iff k+2 \ge 0 \iff k \ge -2$<br />
+          İkisi birden sadece <strong>$k = -2, -1, 0$</strong> için $1$ olur!</div>
+          <div class="svg-box">
+            <svg viewBox="0 0 600 110" width="100%" style="max-width:580px;" aria-label="u[-k] ve u[k+2] kesişimi">
+              <rect x="200" y="16" width="150" height="70" fill="rgba(4,120,87,0.13)" stroke="#047857" stroke-dasharray="4,3" rx="6"/>
+              <text x="275" y="12" text-anchor="middle" font-size="11.5" font-weight="800" fill="#047857">Kesişim: k = -2, -1, 0</text>
+              <line x1="40" y1="72" x2="560" y2="72" stroke="#64748b" stroke-width="1.6"/>
+              <g font-size="11.5" text-anchor="middle" fill="currentColor">
+                <text x="105" y="92">-4</text><text x="165" y="92">-3</text>
+                <text x="225" y="92" font-weight="800" fill="#047857">-2</text>
+                <text x="285" y="92" font-weight="800" fill="#047857">-1</text>
+                <text x="345" y="92" font-weight="800" fill="#047857">0</text>
+                <text x="405" y="92">1</text><text x="465" y="92">2</text>
+              </g>
+              <line x1="55" y1="38" x2="345" y2="38" stroke="#3730a3" stroke-width="3"/><circle cx="345" cy="38" r="4.5" fill="#3730a3"/>
+              <text x="120" y="32" font-size="11" font-weight="700" fill="#3730a3">← u[-k] = 1 (k ≤ 0)</text>
+              <line x1="225" y1="56" x2="535" y2="56" stroke="#b45309" stroke-width="3"/><circle cx="225" cy="56" r="4.5" fill="#b45309"/>
+              <text x="455" y="50" font-size="11" font-weight="700" fill="#b45309">u[k+2] = 1 (k ≥ -2) →</text>
+            </svg>
+          </div>
+          <div class="math-block">$$y[-2] = 2^{-2} + 2^{-1} + 2^0 = \frac{1}{4} + \frac{1}{2} + 1 = \frac{7}{4} = 1{,}75$$</div>
+          <div class="result-box"><div class="label">Sonuç</div>$$y[-2] = \frac{7}{4} = 1{,}75$$</div>
+        </div>
+      </article>
+
+      <!-- Ödev 3 - Soru 5 -->
+      <article class="card">
+        <div class="card-header">
+          <h3 class="q-title"><span class="q-badge">Ödev 3 • Soru 5</span> 6 Temel Sistem Özelliği Analizi</h3>
+          <span class="tag-exam">Finalde Sorulabilir</span>
+        </div>
+        <div class="question-box"><strong>Soru:</strong> $y[n]=x[n+2]\delta[n-1]$, &nbsp; $y[n]=y[n-1]+x[n]+x[n-1]$, &nbsp; $y[n]=x[2n]$ sistemlerinin 6 özelliğini belirleyiniz.</div>
+        <button class="sol-toggle-btn" type="button" aria-expanded="false"><span>Çözümü Göster (3 Sistemin Tek Tek İspatları)</span><span class="chev">▼</span></button>
+        <div class="sol-body">
+          <div class="sys-block">
+            <h4>a) $y[n] = x[n+2]\,\delta[n-1]$</h4>
+            <ul>
+              <li><strong>Hafızalı:</strong> $n=1$'de $x[3]$ gerekiyor. &nbsp;• <strong>Nedensel değil:</strong> Gelecek ($n+2$) var.</li>
+              <li><strong>Terslenemez:</strong> $n \ne 1$ anındaki tüm girişler $0$'la çarpılıp yok olur. &nbsp;• <strong>Kararlı:</strong> $|y[n]| \le B$.</li>
+              <li><strong>Doğrusal:</strong> Süperpozisyon sağlanır. &nbsp;• <strong>Zamanla değişir:</strong> $\delta[n-1]$ sabit konumdadır, girişle kaymaz.</li>
+            </ul>
+          </div>
+          <div class="sys-block">
+            <h4>b) $y[n] = y[n-1] + x[n] + x[n-1]$</h4>
+            <ul>
+              <li><strong>Hafızalı:</strong> $y[n-1], x[n-1]$ geçmişe bakıyor. &nbsp;• <strong>Nedensel:</strong> Gelecek terimi yok.</li>
+              <li><strong>Terslenemez (genel iki yönlü):</strong> $x[n]=(-1)^n$ ve $x[n]=0$ aynı $y[n]=0$ çıkışını verir (nedensel girişlerde terslenebilir).</li>
+              <li><strong>Kararsız:</strong> $x[n]=u[n]$ için $y[n]=2n+1 \to \infty$. &nbsp;• <strong>Doğrusal &amp; Zamanla değişmez:</strong> Sabit katsayılı LCCDE.</li>
+            </ul>
+          </div>
+          <div class="sys-block">
+            <h4>c) $y[n] = x[2n]$</h4>
+            <ul>
+              <li><strong>Hafızalı &amp; Nedensel değil:</strong> $n=1$'de gelecekteki $x[2]$'ye bakıyor. &nbsp;• <strong>Terslenemez:</strong> Tek indisli ($x[1],x[3]$) girişler kaybolur.</li>
+              <li><strong>Kararlı &amp; Doğrusal:</strong> Sınırlı giriş sınırlı çıkış verir, süperpozisyon tutar. &nbsp;• <strong>Zamanla değişir:</strong> $x[2n-n_0] \ne x[2(n-n_0)]$.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <div class="page-nav">
+        <button class="btn" onclick="goToPage('page2')" type="button">← Önceki: Sayfa 2</button>
+        <button class="btn btn-primary" onclick="goToPage('page4')" type="button">Sonraki: Sayfa 4 — Ev Ödevi 4 →</button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SAYFA 4: EV ÖDEVİ 4 (ÖZEL DERS SEVİYESİNDE SIFIRDAN ANLATIM!)        -->
+    <!-- =================================================================== -->
+    <section id="page4" class="page-section">
+      <div class="page-banner">
+        <span class="page-kicker">Sayfa 4 / 6 • DTFT, IDTFT, DFT, IDFT ve Dairesel Konvolüsyon</span>
+        <h2>Ev Ödevi 4 — Hiç Bilmeyenler İçin Özel Ders Modunda Tam Anlatım</h2>
+        <p>Önce "DTFT, IDTFT, DFT nedir?" mini dersini oku; ardından her sorunun çözümünü açtığında bir hoca yanında tek tek anlatıyormuş gibi her adımın nedenini gör.</p>
+      </div>
+
+      <div class="page-toolbar">
+        <span class="page-toolbar-info">Sayfa 4 Çözüm Kontrolü (1 Mini Ders + 8 Soru)</span>
+        <div class="page-toolbar-btns">
+          <button class="btn btn-emerald" onclick="togglePageSolutions('page4', true)" type="button">Bu Sayfadaki Tüm Çözümleri Aç</button>
+          <button class="btn" onclick="togglePageSolutions('page4', false)" type="button">Bu Sayfadakileri Kapat</button>
+        </div>
+      </div>
+
+      <!-- ÖDEV 4 ÖNCESİ MİNİ DERS: DTFT / IDTFT / DFT / IDFT / DAİRESEL KONVOLÜSYON NEDİR? -->
+      <article class="card" style="border-color: var(--cyan-border);">
+        <div class="card-header">
+          <h3 class="q-title"><span class="q-badge" style="background:var(--cyan-soft);color:var(--cyan);border-color:var(--cyan-border);">Başlamadan Önce</span> DTFT, IDTFT, DFT, IDFT ve Dairesel Konvolüsyon Nedir?</h3>
+          <span class="tag-ok">2 Dakikalık Temel Ders</span>
+        </div>
+        <p>4. ödevde karşımıza çıkan 5 kavramın hiç korkulacak bir tarafı yok. Hepsinin Türkçesi ve günlük mantığı şöyle:</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Kavram</th><th>Ne İşe Yarar? (Düz Türkçe)</th><th>Ana Formül / İpucu</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>1. DTFT</strong><br /><em>Ayrık Zaman Fourier Dönüşümü</em></td>
+                <td>Elimizde zaman sinyali $x[n]$ var (çubuklar). <strong>"Bu sinyalin içinde hangi frekanslardan ($\Omega$) ne kadar var?"</strong> diye sorar. Zamanı frekansa çevirir.</td>
+                <td>$X(e^{j\Omega}) = \sum_{n=-\infty}^{\infty} x[n]e^{-j\Omega n}$</td>
+              </tr>
+              <tr>
+                <td><strong>2. IDTFT</strong><br /><em>Ters DTFT</em></td>
+                <td>Tam tersi! Elimizde frekans formülü $X(e^{j\Omega})$ var, <strong>"bu hangi $x[n]$ sinyalinden gelmiş?"</strong> diye zamana geri döneriz. Sınavda integral alınmaz; tablo çiftine benzetilir (kısmi kesirler).</td>
+                <td>$\frac{A}{1-ae^{-j\Omega}} \leftrightarrow A\cdot a^n u[n]$</td>
+              </tr>
+              <tr>
+                <td><strong>3. DFT</strong><br /><em>Ayrık Fourier Dönüşümü</em></td>
+                <td>DTFT'deki $\Omega$ sürekli olduğu için bilgisayar sonsuz noktayı hesaplayamaz. Sonlu $N$ tane örneğimiz varsa ($n=0,\dots,N-1$), DFT frekansta da sadece <strong>$N$ tane nokta</strong> ($k=0,\dots,N-1$) hesaplar.</td>
+                <td>$X[k] = \sum_{n=0}^{N-1} x[n]e^{-j\frac{2\pi}{N}kn}$</td>
+              </tr>
+              <tr>
+                <td><strong>4. IDFT</strong><br /><em>Ters DFT</em></td>
+                <td>DFT'den çıkan $X[k]$ listesini alıp tekrar orijinal $x[n]$ sayılarına geri çevirir. DFT ile tek farkı: üs <strong>artı ($+$)</strong> olur ve başa <strong>$\frac{1}{N}$</strong> gelir!</td>
+                <td>$x[n] = \frac{1}{N}\sum_{k=0}^{N-1} X[k]e^{+j\frac{2\pi}{N}kn}$</td>
+              </tr>
+              <tr>
+                <td><strong>5. Dairesel Konvolüsyon</strong></td>
+                <td>İki sonlu diziyi düz bir çizgi yerine <strong>saat kadranı gibi bir daireye</strong> dizerek konvolüsyon yapmaktır. Sondan taşan değer kaybolmaz, başa sarılıp toplanır!</td>
+                <td>$N\times N$ kaydırmalı matris çarpımı</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- Ödev 4 - Soru 1 -->
+      <article class="card">
+        <div class="card-header">
+          <h3 class="q-title"><span class="q-badge">Ödev 4 • Soru 1</span> Grafikteki Giriş İçin Sistem Çıkışı</h3>
+          <span class="tag-exam">Ödev PDF Şekilli</span>
+        </div>
+        <div class="question-box">
+          <strong>Soru:</strong> Aşağıda grafiği verilen giriş sinyali $x[n]$ için $y[n] = x[n] + \frac{1}{2}x[n-1]$ sisteminin çıkışını hesaplayınız.
+        </div>
+        <div class="svg-box">
+          <svg viewBox="0 0 360 150" width="100%" style="max-width:340px;" aria-label="Ev Ödevi 4 Soru 1 x[n] grafiği">
+            <text x="180" y="15" text-anchor="middle" font-size="13" font-weight="800" fill="#3730a3">Verilen Giriş Sinyali: x[n] (Ödev PDF Şekli)</text>
+            <line x1="20" y1="118" x2="340" y2="118" stroke="#64748b" stroke-width="1.6"/>
+            <line x1="150" y1="124" x2="150" y2="24" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,3"/>
+            <circle cx="70" cy="118" r="3.5" fill="none" stroke="#3730a3" stroke-width="1.8"/>
+            <circle cx="110" cy="118" r="3.5" fill="none" stroke="#3730a3" stroke-width="1.8"/>
+            <circle cx="270" cy="118" r="3.5" fill="none" stroke="#3730a3" stroke-width="1.8"/>
+            <line x1="150" y1="118" x2="150" y2="80" stroke="#3730a3" stroke-width="2.5"/><circle cx="150" cy="80" r="4.2" fill="#fff" stroke="#3730a3" stroke-width="2.2"/>
+            <text x="150" y="71" text-anchor="middle" font-size="11.5" font-weight="700" fill="#3730a3">1</text>
+            <line x1="190" y1="118" x2="190" y2="42" stroke="#3730a3" stroke-width="2.5"/><circle cx="190" cy="42" r="4.2" fill="#fff" stroke="#3730a3" stroke-width="2.2"/>
+            <text x="190" y="33" text-anchor="middle" font-size="11.5" font-weight="700" fill="#3730a3">2</text>
+            <line x1="230" y1="118" x2="230" y2="80" stroke="#3730a3" stroke-width="2.5"/><circle cx="230" cy="80" r="4.2" fill="#fff" stroke="#3730a3" stroke-width="2.2"/>
+            <text x="230" y="71" text-anchor="middle" font-size="11.5" font-weight="700" fill="#3730a3">1</text>
+            <g font-size="11" text-anchor="middle" fill="currentColor">
+              <text x="70" y="136">-2</text><text x="110" y="136">-1</text><text x="150" y="136" font-weight="700">0</text>
+              <text x="190" y="136">1</text><text x="230" y="136">2</text><text x="270" y="136">3</text>
+            </g>
+          </svg>
+        </div>
+
+        <button class="sol-toggle-btn" type="button" aria-expanded="false"><span>Çözümü Göster (Öğretici Adım Adım Anlatım)</span><span class="chev">▼</span></button>
+        <div class="sol-body">
+          <div class="main-formula">
+            <div class="label">Soruya Ait Ana Formül</div>
+            $$y[n] = x[n] + \frac{1}{2}x[n-1]$$
+          </div>
+          <div class="why-note"><strong>Bu denklem ne söylüyor?</strong> $n$'yi "gün" gibi düşün! Denklem diyor ki: <em>"Bugünkü çıkışı ($y[n]$) bulmak için, <strong>bugünkü girişi</strong> ($x[n]$) al ve üzerine <strong>dünkü girişin yarısını</strong> ($\frac{1}{2}x[n-1]$) ekle!"</em></div>
+
+          <div class="step">
+            <div class="step-title"><span class="step-num">1</span> Grafiği Sayı Listesine Dökelim</div>
+            <p>Yukarıdaki çubuk grafiğinde yatay eksen $n$ (zaman), dikey eksen ise sinyalin değeridir. Çubuk olmayan her yerde değer $0$'dır:</p>
+            <ul>
+              <li>$n = 0$ anında çubuk boyu $1 \implies \mathbf{x[0] = 1}$</li>
+              <li>$n = 1$ anında çubuk boyu $2 \implies \mathbf{x[1] = 2}$</li>
+              <li>$n = 2$ anında çubuk boyu $1 \implies \mathbf{x[2] = 1}$</li>
+              <li>Diğer tüm anlarda ($n = -1, 3, 4, \dots$) çubuk yok $\implies \mathbf{x[n] = 0}$</li>
+            </ul>
+          </div>
+
+          <div class="step">
+            <div class="step-title"><span class="step-num">2</span> $n$ Değerlerini Tek Tek Denkleme Koyalım</div>
+            <p>Önce $n=-1$'e bakalım: hem bugün ($x[-1]=0$) hem dün ($x[-2]=0$) sıfır olduğu için $y[-1] = 0$. Şimdi $n=0$'dan başlayalım:</p>
+            <div class="math-block">
+              $$\mathbf{n=0:}\quad y[0] = x[0] + \frac{1}{2}x[-1] = 1 + \frac{1}{2}(0) = 1 + 0 = \mathbf{1}$$
+              $$\mathbf{n=1:}\quad y[1] = x[1] + \frac{1}{2}x[0] = 2 + \frac{1}{2}(1) = 2 + 0{,}5 = \mathbf{2{,}5}$$
+              $$\mathbf{n=2:}\quad y[2] = x[2] + \frac{1}{2}x[1] = 1 + \frac{1}{2}(2) = 1 + 1 = \mathbf{2}$$
+              $$\mathbf{n=3:}\quad y[3] = x[3] + \frac{1}{2}x[2] = 0 + \frac{1}{2}(1) = 0 + 0{,}5 = \mathbf{0{,}5}$$
+              $$\mathbf{n=4:}\quad y[4] = x[4] + \frac{1}{2}x[3] = 0 + \frac{1}{2}(0) = \mathbf{0} \quad\text{(Artık dün de bugün de sıfır, hep } 0 \text{ gider!)}$$
+            </div>
+            <p><strong>Dikkat!</strong> Giriş $n=2$'de bitmişti ama çıkış $n=3$'e kadar sürdü! Çünkü $n=3$ anında "dünün ($x[2]=1$) yarısı" hâlâ sisteme etki ediyor.</p>
+          </div>
+
+          <div class="result-box">
+            <div class="label">Sonuç</div>
+            $y[0]=1,\ y[1]=2{,}5,\ y[2]=2,\ y[3]=0{,}5$ (diğer tüm $n$'lerde $0$). Yani $y[n] = \{1,\ 2{,}5,\ 2,\ 0{,}5\}$.
+          </div>
+        </div>
+      </article>
+
+      <!-- Ödev 4 - Soru 2 -->
+      <article class="card">
+        <div class="card-header"><h3 class="q-title"><span class="q-badge">Ödev 4 • Soru 2</span> Dürtü Dizisinin DTFT'si</h3></div>
+        <div class="question-box">
+          <strong>Soru:</strong> $x[n] = 4\delta[n+3] - 2\delta[n-1] + 5\delta[n] + 2\delta[n-4]$ sinyalinin Ayrık Zamanlı Fourier Dönüşümünü (DTFT) hesaplayınız.
+        </div>
+        <button class="sol-toggle-btn" type="button" aria-expanded="false"><span>Çözümü Göster (Öğretici Adım Adım Anlatım)</span><span class="chev">▼</span></button>
+        <div class="sol-body">
+          <div class="main-formula">
+            <div class="label">Soruya Ait Ana Formül — DTFT Tanımı</div>
+            $$X(e^{j\Omega}) = \sum_{n=-\infty}^{\infty} x[n]\,e^{-j\Omega n}$$
+          </div>
+          <div class="why-note"><strong>Birim dürtü $\delta[\cdot]$ ne demek?</strong> $\delta[\text{iç}]$ ifadesini bir <strong>elektrik anahtarı</strong> gibi düşün: Parantez içini <strong>sıfır yapan $n$ anında</strong> yanar ($=1$ olur), diğer tüm zamanlarda sönüktür ($=0$). Yani önündeki sayı, o $n$ anındaki çubuğun boyunu söyler!</div>
+
+          <div class="step">
+            <div class="step-title"><span class="step-num">1</span> Hangi $n$ Noktasında Hangi Değer Var?</div>
+            <p>Her bir $\delta[\cdot]$ teriminin içini sıfıra eşitleyip $n$'yi buluyoruz:</p>
+            <ul>
+              <li>$4\delta[n+3]$ $\implies n+3 = 0 \implies \mathbf{n = -3}$ anında $x[-3] = \mathbf{4}$</li>
+              <li>$5\delta[n]$ $\implies n = 0 \implies \mathbf{n = 0}$ anında $x[0] = \mathbf{5}$</li>
+              <li>$-2\delta[n-1]$ $\implies n-1 = 0 \implies \mathbf{n = 1}$ anında $x[1] = \mathbf{-2}$</li>
+              <li>$2\delta[n-4]$ $\implies n-4 = 0 \implies \mathbf{n = 4}$ anında $x[4] = \mathbf{2}$</li>
+            </ul>
+            <p>Bunların dışındaki sonsuz tane $n$ değerinde sinyal $0$ olduğu için, DTFT'deki $\sum_{n=-\infty}^{\infty}$ toplamında sadece bu <strong>4 tane terim</strong> kalır!</p>
+          </div>
+
+          <div class="step">
+            <div class="step-title"><span class="step-num">2</span> Bulduğumuz 4 Terimi $x[n]\cdot e^{-j\Omega n}$ Formülüne Yazalım</div>
+            <div class="math-block">
+              $$X(e^{j\Omega}) = \underbrace{4 \cdot e^{-j\Omega(-3)}}_{n=-3} + \underbrace{5 \cdot e^{-j\Omega(0)}}_{n=0} + \underbrace{(-2) \cdot e^{-j\Omega(1)}}_{n=1} + \underbrace{2 \cdot e^{-j\Omega(4)}}_{n=4}$$
+            </div>
+            <p>Şimdi üsleri temizleyelim:</p>
+            <ul>
+              <li>İlk terimde iki eksi çarpılır: $-j\Omega(-3) = \mathbf{+j3\Omega}$ $\implies 4e^{j3\Omega}$.</li>
+              <li>İkinci terimde $e^0 = \mathbf{1}$ olduğu için $5\cdot 1 = \mathbf{5}$ olur (sabit sayı!).</li>
+              <li>Üçüncü ve dördüncü terimler doğrudan $-2e^{-j\Omega}$ ve $+2e^{-j4\Omega}$ olarak kalır.</li>
+            </ul>
+          </div>
+
+          <div class="result-box">
+            <div class="label">Sonuç (Sınav Kısayolu: $A\delta[n-n_0] \longrightarrow A e^{-j\Omega n_0}$)</div>
+            $$X(e^{j\Omega}) = 4e^{j3\Omega} + 5 - 2e^{-j\Omega} + 2e^{-j4\Omega}$$
+          </div>
+        </div>
+      </article>
+
+      <!-- Ödev 4 - Soru 3 -->
+      <article class="card">
+        <div class="card-header"><h3 class="q-title"><span class="q-badge">Ödev 4 • Soru 3</span> Geometrik Dizinin DTFT'si ($b^{n-1}u[n-1]$)</h3></div>
+        <div class="question-box">
+          <strong>Soru:</strong> $|b| &lt; 1$ olmak üzere $x[n] = b^{n-1}u[n-1]$ ifadesinin DTFT'sini hesaplayınız.
+        </div>
+        <button class="sol-toggle-btn" type="button" aria-expanded="false"><span>Çözümü Göster (Geometrik Seri Mantığıyla Sıfırdan!)</span><span class="chev">▼</span></button>
+        <div class="sol-body">
+          <div class="main-formula">
+            <div class="label">Soruya Ait Ana Formüller</div>
+            $$X(e^{j\Omega}) = \sum_{n=-\infty}^{\infty} x[n]e^{-j\Omega n} \qquad\text{ve}\qquad \text{Sonsuz Geometrik Seri: } 1 + r + r^2 + r^3 + \dots = \frac{1}{1 - r} \;\;(|r|&lt;1)$$
+          </div>
+          <div class="why-note"><strong>Soru neden özellikle "$|b| &lt; 1$" diye şart koşmuş?</strong> Çünkü sonsuza kadar giden bir toplamın ($1 + r + r^2 + \dots$) sonlu bir sayı çıkabilmesi için her adımda küçülmesi, yani $|r| &lt; 1$ olması gerekir! Burada $r = b e^{-j\Omega}$ olacak; $|e^{-j\Omega}| = 1$ olduğundan $|r| = |b| &lt; 1$ şartı toplamın yakınsamasını garanti eder.</div>
+
+          <div class="step">
+            <div class="step-title"><span class="step-num">1</span> $u[n-1]$ Toplam Sınırlarını Nasıl Değiştirir?</div>
+            <p>Birim basamak $u[n-1]$, parantez içi $\ge 0$ olduğunda $1$, aksi halde $0$'dır:</p>
+            <p>$n - 1 \ge 0 \implies \mathbf{n \ge 1}$. Yani $n=0, -1, -2, \dots$ tamamen sıfırlanır; toplamımız $-\infty$ yerine <strong>$n=1$'den başlar!</strong></p>
+            <div class="math-block">
+              $$X(e^{j\Omega}) = \sum_{n=1}^{\infty} b^{n-1}\,e^{-j\Omega n}$$
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-title"><span class="step-num">2</span> Terimleri Tek Tek Açıp Görelim ($n = 1, 2, 3, 4\dots$)</div>
+            <div class="math-block">
+              $$X(e^{j\Omega}) = \underbrace{b^0 e^{-j\Omega}}_{n=1} + \underbrace{b^1 e^{-j2\Omega}}_{n=2} + \underbrace{b^2 e^{-j3\Omega}}_{n=3} + \underbrace{b^3 e^{-j4\Omega}}_{n=4} + \dots$$
+            </div>
+            <p>Baktığında her terimin içinde en az bir tane <strong>$e^{-j\Omega}$</strong> var! ($b^0 = 1$.) Hepsini $e^{-j\Omega}$ ortak parantezine alalım:</p>
+            <div class="math-block">
+              $$X(e^{j\Omega}) = e^{-j\Omega}\Big(1 + b e^{-j\Omega} + b^2 e^{-j2\Omega} + b^3 e^{-j3\Omega} + \dots\Big)$$
+              $$= e^{-j\Omega}\Big(1 + \underbrace{(be^{-j\Omega})}_{r} + \underbrace{(be^{-j\Omega})^2}_{r^2} + \underbrace{(be^{-j\Omega})^3}_{r^3} + \dots\Big)$$
+            </div>
+            <p>Parantez içi birebir $1 + r + r^2 + \dots = \frac{1}{1-r}$ oldu! $r = b e^{-j\Omega}$ yerine yazınca:</p>
+            <div class="math-block">
+              $$X(e^{j\Omega}) = e^{-j\Omega}\cdot\frac{1}{1 - b e^{-j\Omega}} = \frac{e^{-j\Omega}}{1 - b e^{-j\Omega}}$$
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-title"><span class="step-num">3</span> Sınavda 2 Saniyelik Kısayol (Zaman Kaydırma Özelliği)</div>
+            <p>Tablodan $b^n u[n] \leftrightarrow \frac{1}{1 - be^{-j\Omega}}$ olduğunu biliyoruz. Bir sinyali $n_0$ kadar sağa kaydırmak ($n \to n-n_0$), DTFT'sini $e^{-j\Omega n_0}$ ile çarpmaktır. Burada $n \to n-1$ ($n_0=1$) olduğundan doğrudan $e^{-j\Omega}$ ile çarparız ve aynı cevabı 1 satırda buluruz!</p>
+          </div>
+
+          <div class="result-box"><div class="label">Sonuç</div>$$X(e^{j\Omega}) = \frac{e^{-j\Omega}}{1 - b e^{-j\Omega}}$$</div>
+        </div>
+      </article>
+
+      <!-- Ödev 4 - Soru 4 -->
+      <article class="card">
+        <div class="card-header"><h3 class="q-title"><span class="q-badge">Ödev 4 • Soru 4</span> İki Parçalı Üstel Sinyalin DTFT'si</h3></div>
+        <div class="question-box">
+          <strong>Soru:</strong> $x[n] = (0{,}3)^n u[n-2] + (0{,}5)^{n-1} u[n+1]$ ifadesinin DTFT'sini hesaplayınız.
+        </div>
+        <button class="sol-toggle-btn" type="button" aria-expanded="false"><span>Çözümü Göster (Üs Eşitleme Tekniğini Öğren!)</span><span class="chev">▼</span></button>
+        <div class="sol-body">
+          <div class="main-formula">
+            <div class="label">Soruya Ait Altın Şablon (Soru 3'ün Genelleştirilmiş Hali!)</div>
+            $$a^{n - n_0}\,u[n - n_0] \;\longleftrightarrow\; \frac{e^{-j\Omega n_0}}{1 - a e^{-j\Omega}} \qquad (|a| &lt; 1)$$
+          </div>
+          <div class="why-note"><strong>Bu soruda öğrenciler nerede takılıyor?</strong><br />
+          1) DTFT doğrusaldır: ortada $+$ varsa iki parçayı <strong>ayrı ayrı çözüp sonunda toplarız</strong>.<br />
+          2) Yukarıdaki altın şablonun çalışması için <strong>sayının üssü ile $u[\cdot]$ içindeki ifade BİREBİR AYNI olmalıdır!</strong><br />
+          Ama soruda 1. parçada üs $n$, $u$ içi $n-2$ (farklı!). 2. parçada üs $n-1$, $u$ içi $n+1$ (farklı!). Önce üslü sayı hilesiyle bunları eşitleyeceğiz.</div>
+
+          <div class="step">
+            <div class="step-title"><span class="step-num">1</span> Birinci Parça: $(0{,}3)^n u[n-2]$</div>
+            <p>Üssün $n-2$ olmasını istiyoruz. $n$ sayısını bozmadan şöyle yazabiliriz: $n = \mathbf{2} + (n-2)$ (topla: $2+n-2 = n$!). Üslü sayı kuralıyla ($a^{p+q} = a^p \cdot a^q$) ayırıyoruz:</p>
+            <div class="math-block">
+              $$(0{,}3)^n u[n-2] = (0{,}3)^{2 + (n-2)} u[n-2] = \underbrace{(0{,}3)^2}_{0{,}3 \times 0{,}3 = 0{,}09} \cdot (0{,}3)^{n-2} u[n-2]$$
+            </div>
+            <p>Harika! $0{,}09$ sabit bir sayı, aynen başa geçer. Kalan $(0{,}3)^{n-2}u[n-2]$ artık şablona tam uyuyor ($a = 0{,}3$, $n_0 = 2$):</p>
+            <div class="math-block">
+              $$X_1(e^{j\Omega}) = 0{,}09 \cdot \frac{e^{-j2\Omega}}{1 - 0{,}3e^{-j\Omega}} = \frac{0{,}09\,e^{-j2\Omega}}{1 - 0{,}3e^{-j\Omega}}$$
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-title"><span class="step-num">2</span> İkinci Parça: $(0{,}5)^{n-1} u[n+1]$</div>
+            <p>Burada $u[n+1]$ var, yani üssün $n+1$ olmasını istiyoruz! $n-1$ elde etmek için $(n+1)$'den $2$ çıkarmalıyız: $n-1 = \mathbf{-2} + (n+1)$.</p>
+            <div class="math-block">
+              $$(0{,}5)^{n-1} u[n+1] = (0{,}5)^{-2} \cdot (0{,}5)^{n+1} u[n+1]$$
+            </div>
+            <p><strong>$(0{,}5)^{-2}$ kaç eder?</strong> $0{,}5 = \frac{1}{2}$'dir. Negatif üs kesri ters çevirir: $\left(\frac{1}{2}\right)^{-2} = 2^2 = \mathbf{4}$!</p>
+            <p>Şimdi şablonda $n - n_0 = n + 1$ olduğuna dikkat et! Buradan $\mathbf{n_0 = -1}$ çıkar. Paydaki $e^{-j\Omega n_0}$ ifadesinde $n_0 = -1$ yazınca $e^{-j\Omega(-1)} = \mathbf{e^{+j\Omega}}$ (artı işaretli!) olur:</p>
+            <div class="math-block">
+              $$X_2(e^{j\Omega}) = 4 \cdot \frac{e^{+j\Omega}}{1 - 0{,}5e^{-j\Omega}} = \frac{4\,e^{j\Omega}}{1 - 0{,}5e^{-j\Omega}}$$
+            </div>
+          </div>
+
+          <div class="result-box">
+            <div class="label">Sonuç ($X_1 + X_2$)</div>
+            $$X(e^{j\Omega}) = \frac{0{,}09\,e^{-j2\Omega}}{1 - 0{,}3e^{-j\Omega}} + \frac{4\,e^{j\Omega}}{1 - 0{,}5e^{-j\Omega}}$$
+          </div>
+        </div>
+      </article>
+
+      <!-- Ödev 4 - Soru 5 -->
+      <article class="card">
+        <div class="card-header"><h3 class="q-title"><span class="q-badge">Ödev 4 • Soru 5</span> Kısmi Kesirlerle Ters DTFT (IDTFT)</h3></div>
+        <div class="question-box">
+          <strong>Soru:</strong> $X(e^{j\Omega}) = \frac{1}{(1 - 0{,}2e^{-j\Omega})(1 - 0{,}5e^{-j\Omega})}$ ifadesinin Ters DTFT'sini ($x[n]$) bulunuz.
+        </div>
+        <button class="sol-toggle-btn" type="button" aria-expanded="false"><span>Çözümü Göster (Kısmi Kesirleri Sıfırdan Öğren!)</span><span class="chev">▼</span></button>
+        <div class="sol-body">
+          <div class="main-formula">
+            <div class="label">Soruya Ait Ana Formül (Ters Yönde Kullanım!)</div>
+            $$\frac{A}{1 - a e^{-j\Omega}} \;\longleftrightarrow\; A \cdot a^n u[n] \qquad (|a| &lt; 1)$$
+          </div>
+          <div class="why-note"><strong>Neden direkt cevabı yazamıyoruz?</strong> Çünkü paydada <em>iki tane parantez çarpım halinde</em> duruyor! Bizim tablomuz sadece <em>tek parantezli</em> kesirleri zamana çevirebilir. Çözüm: Bu büyük kesri <strong>iki küçük kesrin toplamına</strong> ayıracağız (buna <em>kısmi kesirlere ayırma</em> denir). İşlem yaparken sürekli $e^{-j\Omega}$ yazıp kafamızı karıştırmamak için geçici olarak <strong>$e^{-j\Omega} = w$</strong> diyelim!</div>
+
+          <div class="step">
+            <div class="step-title"><span class="step-num">1</span> İki Basit Kesre Ayırıp Payda Eşitleme</div>
+            <div class="math-block">
+              $$\frac{1}{(1 - 0{,}2w)(1 - 0{,}5w)} = \frac{A}{1 - 0{,}2w} + \frac{B}{1 - 0{,}5w}$$
+            </div>
+            <p>Sağ tarafta çapraz çarpımla payda eşitleyelim:</p>
+            <div class="math-block">
+              $$\frac{1}{(1 - 0{,}2w)(1 - 0{,}5w)} = \frac{A(1 - 0{,}5w) + B(1 - 0{,}2w)}{(1 - 0{,}2w)(1 - 0{,}5w)}$$
+            </div>
+            <p>Alt taraflar (paydalar) tamamen aynı olduğu için üst taraflar (paylar) da eşit olmalıdır:</p>
+            <div class="math-block">$$1 = A(1 - 0{,}5w) + B(1 - 0{,}2w)$$</div>
+          </div>
+
+          <div class="step">
+            <div class="step-title"><span class="step-num">2</span> $A$ ve $B$'yi Bulma (Parantez Sıfırlama Hilesi)</div>
+            <p><strong>$A$'yı bulmak için</strong> $B$'nin yanındaki parantezi sıfır yapan $w$'yi seçeriz ki $B$ tamamen yok olsun:</p>
+            <div class="math-block">
+              $$1 - 0{,}2w = 0 \implies 0{,}2w = 1 \implies \frac{1}{5}w = 1 \implies \mathbf{w = 5}$$
+              $$\text{Denklemde } w=5 \text{ yaz:}\quad 1 = A\big(1 - 0{,}5\cdot 5\big) + B(0) \implies 1 = A(1 - 2{,}5) \implies 1 = -1{,}5A$$
+              $$-1{,}5 = -\frac{3}{2} \implies 1 = -\frac{3}{2}A \implies \mathbf{A = -\frac{2}{3}}$$
+            </div>
+            <p><strong>$B$'yi bulmak için</strong> bu kez $A$'nın yanındaki parantezi sıfır yapan $w$'yi seçelim:</p>
+            <div class="math-block">
+              $$1 - 0{,}5w = 0 \implies 0{,}5w = 1 \implies \frac{1}{2}w = 1 \implies \mathbf{w = 2}$$
+              $$\text{Denklemde } w=2 \text{ yaz:}\quad 1 = A(0) + B\big(1 - 0{,}2\cdot 2\big) \implies 1 = B(1 - 0{,}4) \implies 1 = 0{,}6B$$
+              $$0{,}6 = \frac{3}{5} \implies 1 = \frac{3}{5}B \implies \mathbf{B = \frac{5}{3}}$$
+            </div>
+            <p><em>Hızlı Sağlama:</em> $w=0$ koyunca $A + B = -\frac{2}{3} + \frac{5}{3} = \frac{3}{3} = 1$ çıktı! Kesinlikle doğru.</p>
+          </div>
+
+          <div class="step">
+            <div class="step-title"><span class="step-num">3</span> $w$ Yerine Geri $e^{-j\Omega}$ Yazıp Zamana Dönme</div>
+            <div class="math-block">
+              $$X(e^{j\Omega}) = \frac{-2/3}{1 - 0{,}2e^{-j\Omega}} + \frac{5/3}{1 - 0{,}5e^{-j\Omega}}$$
+            </div>
+            <p>Artık ikisi de ana formülümüze ($\frac{A}{1-ae^{-j\Omega}} \leftrightarrow A\cdot a^n u[n]$) birebir uyuyor! İlkinde $a=0{,}2$, ikincisinde $a=0{,}5$:</p>
+          </div>
+
+          <div class="result-box">
+            <div class="label">Sonuç</div>
+            $$x[n] = -\frac{2}{3}(0{,}2)^n u[n] + \frac{5}{3}(0{,}5)^n u[n] = \left[-\frac{2}{3}(0{,}2)^n + \frac{5}{3}(0{,}5)^n\right] u[n]$$
+          </div>
+        </div>
+      </article>
+
+      <!-- Ödev 4 - Soru 6 -->
+      <article class="card">
+        <div class="card-header">
+          <h3 class="q-title"><span class="q-badge">Ödev 4 • Soru 6</span> 4-Noktalı DFT Hesabı</h3>
+          <span class="tag-exam">Ödev PDF Şekilli</span>
+        </div>
+        <div class="question-box">
+          <strong>Soru:</strong> Verilen sinyalin Ayrık Fourier Dönüşümünü (DFT) bulunuz: $x[0]=0{,}5,\ x[1]=1,\ x[2]=1{,}5,\ x[3]=2$ ($N=4$).
+        </div>
+        <div class="svg-box">
+          <svg viewBox="0 0 460 135" width="100%" style="max-width:440px;" aria-label="Ev Ödevi 4 Soru 6 x[n] grafiği">
+            <text x="230" y="15" text-anchor="middle" font-size="13" font-weight="800" fill="#3730a3">x[n] (N = 4, Ödev PDF Şekli)</text>
+            <line x1="25" y1="104" x2="435" y2="104" stroke="#64748b" stroke-width="1.6"/>
+            <line x1="150" y1="112" x2="150" y2="24" stroke="#94a3b8" stroke-dasharray="3,3"/>
+            <line x1="330" y1="112" x2="330" y2="24" stroke="#94a3b8" stroke-dasharray="3,3"/>
+            <circle cx="60" cy="104" r="3" fill="#64748b"/><circle cx="105" cy="104" r="3" fill="#64748b"/>
+            <circle cx="375" cy="104" r="3" fill="#64748b"/><circle cx="410" cy="104" r="3" fill="#64748b"/>
+            <line x1="165" y1="104" x2="165" y2="86" stroke="#3730a3" stroke-width="2.5"/><circle cx="165" cy="86" r="4.2" fill="#3730a3"/><text x="165" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="#3730a3">0,5</text>
+            <line x1="215" y1="104" x2="215" y2="68" stroke="#3730a3" stroke-width="2.5"/><circle cx="215" cy="68" r="4.2" fill="#3730a3"/><text x="215" y="60" text-anchor="middle" font-size="11" font-weight="700" fill="#3730a3">1</text>
+            <line x1="265" y1="104" x2="265" y2="50" stroke="#3730a3" stroke-width="2.5"/><circle cx="265" cy="50" r="4.2" fill="#3730a3"/><text x="265" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="#3730a3">1,5</text>
+            <line x1="315" y1="104" x2="315" y2="32" stroke="#3730a3" stroke-width="2.5"/><circle cx="315" cy="32" r="4.2" fill="#3730a3"/><text x="315" y="24" text-anchor="middle" font-size="11" font-weight="700" fill="#3730a3">2</text>
+            <g font-size="11" text-anchor="middle" fill="currentColor">
+              <text x="165" y="122" font-weight="700">0</text><text x="215" y="122">1</text><text x="265" y="122">2</text><text x="315" y="122">3</text>
+            </g>
+          </svg>
+        </div>
+
+        <button class="sol-toggle-btn" type="button" aria-expanded="false"><span>Çözümü Göster (Euler + $W_4 = -j$ ile Sıfırdan!)</span><span class="chev">▼</span></button>
+        <div class="sol-body">
+          <div class="main-formula">
+            <div class="label">Soruya Ait Ana Formül — N=4 Noktalı DFT</div>
+            $$X[k] = \sum_{n=0}^{N-1} x[n]\,e^{-j\frac{2\pi}{N}kn} \;\xrightarrow{N=4}\; X[k] = \sum_{n=0}^{3} x[n]\,(-j)^{kn}$$
+          </div>
+          <div class="why-note"><strong>$e^{-j\frac{2\pi}{4}}$ nasıl $-j$ oldu?</strong><br />
+          Euler formülünü hatırla: $e^{-j\theta} = \cos\theta - j\sin\theta$. Burada $\frac{2\pi}{4} = \frac{\pi}{2} = 90^\circ$:<br />
+          $e^{-j90^\circ} = \cos(90^\circ) - j\sin(90^\circ) = 0 - j(1) = \mathbf{-j}$!<br />
+          Artık kocaman $e^{-j\frac{2\pi}{4}kn}$ yerine sadece <strong>$(-j)^{kn}$</strong> yazabiliriz! Kuvvetleri her 4'te bir başa döner:<br />
+          $(-j)^0 = \mathbf{1}$, &nbsp; $(-j)^1 = \mathbf{-j}$, &nbsp; $(-j)^2 = \mathbf{-1}$, &nbsp; $(-j)^3 = \mathbf{+j}$, &nbsp; $(-j)^4 = \mathbf{1}$, &nbsp; $(-j)^6 = \mathbf{-1}$, &nbsp; $(-j)^9 = (-j)^1 = \mathbf{-j}$.</div>
+
+          <div class="step">
+            <div class="step-title"><span class="step-num">1</span> $k = 0, 1, 2, 3$ Değerlerini Tek Tek Hesaplayalım</div>
+            <p>4 tane giriş sayımız olduğu için 4 tane DFT sonucu ($X[0], X[1], X[2], X[3]$) çıkacaktır:</p>
+            <div class="math-block">
+              $$\mathbf{k=0\text{ (DC / Düz Toplam):}}\quad X[0] = x[0](-j)^0 + x[1](-j)^0 + x[2](-j)^0 + x[3](-j)^0$$
+              $$= 0{,}5(1) + 1(1) + 1{,}5(1) + 2(1) = \mathbf{5}$$
+            </div>
+            <div class="math-block">
+              $$\mathbf{k=1:}\quad X[1] = x[0](-j)^0 + x[1](-j)^1 + x[2](-j)^2 + x[3](-j)^3$$
+              $$= 0{,}5(1) + 1(-j) + 1{,}5(-1) + 2(+j)$$
+              $$\text{Reelleri kendi içinde, } j\text{'lileri kendi içinde topla: } (0{,}5 - 1{,}5) + j(-1 + 2) = \mathbf{-1 + j}$$
+            </div>
+            <div class="math-block">
+              $$\mathbf{k=2\text{ (En Yüksek Frekans):}}\quad X[2] = x[0](-j)^0 + x[1](-j)^2 + x[2](-j)^4 + x[3](-j)^6$$
+              $$= 0{,}5(1) + 1(-1) + 1{,}5(1) + 2(-1) = 0{,}5 - 1 + 1{,}5 - 2 = \mathbf{-1}$$
+            </div>
+            <div class="math-block">
+              $$\mathbf{k=3:}\quad X[3] = x[0](-j)^0 + x[1](-j)^3 + x[2](-j)^6 + x[3](-j)^9$$
+              $$= 0{,}5(1) + 1(+j) + 1{,}5(-1) + 2(-j) = (0{,}5 - 1{,}5) + j(1 - 2) = \mathbf{-1 - j}$$
+            </div>
+            <p><strong>Süper Kontrol:</strong> Giriş $x[n]$ reel sayılardan oluştuğu için $X[3]$, her zaman $X[1]$'in karmaşık eşleniği ($j$'nin işareti ters) çıkar: $(-1+j)^* = -1-j$. Tuttu!</p>
+          </div>
+          <div class="result-box"><div class="label">Sonuç</div>$$X[k] = \{5,\ -1+j,\ -1,\ -1-j\}$$</div>
+        </div>
+      </article>
+
+      <!-- Ödev 4 - Soru 7 -->
+      <article class="card">
+        <div class="card-header"><h3 class="q-title"><span class="q-badge">Ödev 4 • Soru 7</span> 4-Noktalı Ters DFT (IDFT) Hesabı</h3></div>
+        <div class="question-box">
+          <strong>Soru:</strong> $X[k] = \{5,\ -1+j,\ -1,\ -1-j\}$ ($N=4$) dizisinin Ters Ayrık Fourier Dönüşümünü (IDFT) bulunuz.
+        </div>
+        <button class="sol-toggle-btn" type="button" aria-expanded="false"><span>Çözümü Göster (Karmaşık Çarpımlar Tek Tek Açık!)</span><span class="chev">▼</span></button>
+        <div class="sol-body">
+          <div class="main-formula">
+            <div class="label">Soruya Ait Ana Formül — N=4 Noktalı IDFT</div>
+            $$x[n] = \frac{1}{N}\sum_{k=0}^{N-1} X[k]\,e^{+j\frac{2\pi}{N}kn} \;\xrightarrow{N=4}\; x[n] = \frac{1}{4}\sum_{k=0}^{3} X[k]\,(+j)^{kn}$$
+          </div>
+          <div class="why-note"><strong>DFT'den tek 2 farkı var:</strong> İleri giderken $-90^\circ$ ($-j$) ile çarpmıştık; geri dönerken <strong>$+90^\circ$ ($+j$)</strong> ile çarpıp en sonunda toplamı <strong>$N=4$'e bölüyoruz</strong>!<br />
+          Kuvvetler: $j^0 = 1$, $j^1 = j$, $j^2 = -1$, $j^3 = -j$, $j^4 = 1$, $j^6 = -1$, $j^9 = j$. (Unutma: $\mathbf{j^2 = -1}$!)</div>
+
+          <div class="step">
+            <div class="step-title"><span class="step-num">1</span> $n = 0, 1, 2, 3$ Değerlerini Parantezleri Tek Tek Açarak Hesaplayalım</div>
+            <div class="math-block">
+              $$\mathbf{n=0:}\quad x[0] = \frac{1}{4}\Big[5 + (-1+j) + (-1) + (-1-j)\Big]$$
+              $$= \frac{1}{4}\Big[(5 - 1 - 1 - 1) + j(1 - 1)\Big] = \frac{2}{4} = \mathbf{0{,}5}$$
+            </div>
+            <div class="math-block">
+              $$\mathbf{n=1:}\quad x[1] = \frac{1}{4}\Big[5(1) + (-1+j)(j) + (-1)(-1) + (-1-j)(-j)\Big]$$
+              $$\text{Parantezleri dağıtalım (}j^2 = -1\text{):}$$
+              $$(-1+j)(j) = -j + j^2 = \mathbf{-j - 1}, \qquad (-1-j)(-j) = +j + j^2 = \mathbf{j - 1}$$
+              $$\implies x[1] = \frac{1}{4}\Big[5 + (-j-1) + 1 + (j-1)\Big] = \frac{1}{4}\Big[(5-1+1-1) + j(-1+1)\Big] = \frac{4}{4} = \mathbf{1}$$
+            </div>
+            <div class="math-block">
+              $$\mathbf{n=2:}\quad x[2] = \frac{1}{4}\Big[5(1) + (-1+j)(-1) + (-1)(1) + (-1-j)(-1)\Big]$$
+              $$= \frac{1}{4}\Big[5 + (1-j) - 1 + (1+j)\Big] = \frac{1}{4}\Big[(5+1-1+1) + j(-1+1)\Big] = \frac{6}{4} = \mathbf{1{,}5}$$
+            </div>
+            <div class="math-block">
+              $$\mathbf{n=3:}\quad x[3] = \frac{1}{4}\Big[5(1) + (-1+j)(-j) + (-1)(-1) + (-1-j)(j)\Big]$$
+              $$\text{Parantezleri dağıtalım: }\; (-1+j)(-j) = +j - j^2 = \mathbf{j + 1}, \qquad (-1-j)(j) = -j - j^2 = \mathbf{-j + 1}$$
+              $$\implies x[3] = \frac{1}{4}\Big[5 + (j+1) + 1 + (-j+1)\Big] = \frac{1}{4}\Big[(5+1+1+1) + j(1-1)\Big] = \frac{8}{4} = \mathbf{2}$$
+            </div>
+            <p>Gördüğün gibi her satırda bütün $+j$ ve $-j$'ler birbirini sıfırladı ve Soru 6'daki orijinal sayılarımıza aynen geri döndük!</p>
+          </div>
+          <div class="result-box"><div class="label">Sonuç</div>$$x[n] = \{0{,}5,\ 1,\ 1{,}5,\ 2\}$$</div>
+        </div>
+      </article>
+
+      <!-- Ödev 4 - Soru 8 -->
+      <article class="card">
+        <div class="card-header"><h3 class="q-title"><span class="q-badge">Ödev 4 • Soru 8</span> Dairesel Konvolüsyon ($N=4$) — Sıfırdan Matris Kurulumu</h3></div>
+        <div class="question-box">
+          <strong>Soru:</strong> $x_1[n] = \{0{,}5,\ 1,\ 1{,}5,\ 2\}$ ve $x_2[n] = \{1,\ 1,\ 1\}$ sinyalleri için dairesel konvolüsyonu hesaplayınız.
+        </div>
+        <button class="sol-toggle-btn" type="button" aria-expanded="false"><span>Çözümü Göster (Adım Adım Matris + Lineer Farkı)</span><span class="chev">▼</span></button>
+        <div class="sol-body">
+          <div class="main-formula">
+            <div class="label">Soruya Ait Ana Formül</div>
+            $$y[n] = \sum_{k=0}^{N-1} x_1[k]\,x_2[(n-k)\bmod N], \qquad N = \max(L_1, L_2) = \max(4, 3) = 4$$
+          </div>
+          <div class="why-note"><strong>Mod hesabı yapmadan en kolay nasıl çözülür? (Matris Yöntemi)</strong><br />
+          1. <strong>Uzunlukları eşitle (Zero-Padding):</strong> $x_1$ 4 elemanlı, $x_2$ 3 elemanlı. Kısa olanın sonuna sıfır ekle: $x_2 = \{1,\ 1,\ 1,\ \mathbf{0}\}$.<br />
+          2. <strong>Dairesel matrisi kur:</strong> 1. sütuna $x_1$'i yukarıdan aşağı yaz. Her yan sütuna geçerken tüm sayıları <strong>1 satır aşağı it</strong>; en alttan taşan sayıyı <strong>en tepeye koy</strong> (saat gibi döner!).<br />
+          3. <strong>Satır $\times$ Sütun çarpımı yap:</strong> Matrisi dikey $x_2$ sütunuyla çarp!</div>
+
+          <div class="step">
+            <div class="step-title"><span class="step-num">1</span> Sütunları Tek Tek Kaydırıp Matrisi Oluşturalım</div>
+            <ul>
+              <li><strong>1. Sütun:</strong> $[0{,}5,\ 1,\ 1{,}5,\ \mathbf{2}]^T$ &nbsp;(alttaki $2$ bir sonrakinde tepeye çıkacak!)</li>
+              <li><strong>2. Sütun:</strong> $[\mathbf{2},\ 0{,}5,\ 1,\ \mathbf{1{,}5}]^T$ &nbsp;(şimdi $1{,}5$ tepeye çıkacak!)</li>
+              <li><strong>3. Sütun:</strong> $[\mathbf{1{,}5},\ 2,\ 0{,}5,\ \mathbf{1}]^T$ &nbsp;(şimdi $1$ tepeye çıkacak!)</li>
+              <li><strong>4. Sütun:</strong> $[\mathbf{1},\ 1{,}5,\ 2,\ 0{,}5]^T$</li>
+            </ul>
+            <div class="math-block">
+              $$\begin{bmatrix} y[0] \\ y[1] \\ y[2] \\ y[3] \end{bmatrix} =
+              \begin{bmatrix}
+              0{,}5 & 2 & 1{,}5 & 1 \\
+              1 & 0{,}5 & 2 & 1{,}5 \\
+              1{,}5 & 1 & 0{,}5 & 2 \\
+              2 & 1{,}5 & 1 & 0{,}5
+              \end{bmatrix}
+              \begin{bmatrix} 1 \\ 1 \\ 1 \\ 0 \end{bmatrix}$$
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-title"><span class="step-num">2</span> Her Satırı $x_2 = [1, 1, 1, 0]^T$ ile Çarpıp Toplayalım</div>
+            <p>4. eleman $0$ olduğu için matrisin 4. sütunu her satırda $0$ ile çarpılıp yok olur; yani her satırın <strong>ilk 3 sayısını toplamak</strong> yeterlidir!</p>
+            <div class="math-block">
+              $$y[0] = (0{,}5)(1) + (2)(1) + (1{,}5)(1) + (1)(0) = 0{,}5 + 2 + 1{,}5 = \mathbf{4}$$
+              $$y[1] = (1)(1) + (0{,}5)(1) + (2)(1) + (1{,}5)(0) = 1 + 0{,}5 + 2 = \mathbf{3{,}5}$$
+              $$y[2] = (1{,}5)(1) + (1)(1) + (0{,}5)(1) + (2)(0) = 1{,}5 + 1 + 0{,}5 = \mathbf{3}$$
+              $$y[3] = (2)(1) + (1{,}5)(1) + (1)(1) + (0{,}5)(0) = 2 + 1{,}5 + 1 = \mathbf{4{,}5}$$
+            </div>
+          </div>
+
+          <div class="result-box">
+            <div class="label">Sonuç</div>
+            $$y[n] = \{4,\ 3{,}5,\ 3,\ 4{,}5\}$$
+          </div>
+          <div class="warn-box">
+            <div class="label">Normal (Lineer) Konvolüsyonla Farkı Nedir?</div>
+            Eğer normal lineer konvolüsyon yapsaydık sonuç $4+3-1 = \mathbf{6}$ elemanlı çıkardı: $y_{\text{lin}} = \{0{,}5,\ 1{,}5,\ 3,\ 4{,}5,\ \mathbf{3{,}5},\ \mathbf{2}\}$.<br />
+            $N=4$ dairesel konvolüsyonda 4'ten taşan 5. eleman ($\mathbf{3{,}5}$) başa sarılıp $y[0]$'a eklendi ($0{,}5 + 3{,}5 = 4$); 6. eleman ($\mathbf{2}$) ikinci sıraya sarılıp $y[1]$'e eklendi ($1{,}5 + 2 = 3{,}5$)! Eğer her iki diziye sıfır ekleyip $N=6$ seçseydik dairesel ve lineer sonuç birebir aynı çıkardı.
+          </div>
+        </div>
+      </article>
+
+      <div class="page-nav">
+        <button class="btn" onclick="goToPage('page3')" type="button">← Önceki: Sayfa 3</button>
+        <button class="btn btn-primary" onclick="goToPage('page5')" type="button">Sonraki: Sayfa 5 — Formül Kağıdı →</button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- =================================================================== -->
+    <!-- SAYFA 5: FORMÜL KAĞIDI                                               -->
+    <!-- =================================================================== -->
+    <section id="page5" class="page-section">
+      <div class="page-banner banner-formula">
+        <span class="page-kicker">Sayfa 5 / 6 • Final Sınavı Tek Sayfa Başvuru</span>
+        <h2>Sinyal İşleme — Eksiksiz Formül Kağıdı</h2>
+        <p>Sınav öncesi hızlı tekrar için tüm dersin ana formülleri, dönüşüm çiftleri, ROC kuralları ve blok diyagram şablonları.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="formula-card">
+          <h3>1. Temel Sinyaller, Güç ve Periyodiklik</h3>
+          <div class="formula-item"><span class="formula-name">$\delta[n]$ ve $u[n]$</span>$\delta[n] = u[n] - u[n-1], \quad u[n] = \sum_{k=0}^{\infty}\delta[n-k]$</div>
+          <div class="formula-item"><span class="formula-name">Sürekli &amp; Ayrık Periyodiklik</span>Sürekli: $T = \frac{2\pi}{\omega_0}$, toplam periyodik $\iff \frac{T_1}{T_2}\in\mathbb{Q}$.<br />Ayrık: periyodik $\iff \frac{\Omega_0}{2\pi} = \frac{k}{N}\in\mathbb{Q}$ (sade payda $= N$).</div>
+          <div class="formula-item"><span class="formula-name">Güç &amp; Enerji</span>$P = \frac{1}{T}\int_0^T |x(t)|^2 dt$ ($A\sin\omega t \implies \frac{A^2}{2}$), &nbsp; $E = \sum |x[n]|^2$.</div>
+        </div>
+        <div class="formula-card">
+          <h3>2. Fourier Serisi, Fazörler ve RLC</h3>
+          <div class="formula-item"><span class="formula-name">Fourier Serisi ($\omega_0=2\pi/T$)</span>$a_0 = \frac{1}{T}\int_0^T f(t)dt$, $a_n = \frac{2}{T}\int_0^T f(t)\cos(n\omega_0 t)dt$, $b_n = \frac{2}{T}\int_0^T f(t)\sin(n\omega_0 t)dt$.</div>
+          <div class="formula-item"><span class="formula-name">Fazör &amp; RLC</span>$A\cos(\omega t+\phi) \leftrightarrow A\angle\phi$, &nbsp; $Z_R=R$, $Z_L=j\omega L$, $Z_C=-\frac{j}{\omega C}$.</div>
+          <div class="formula-item"><span class="formula-name">CTFT</span>$e^{-at}u(t)\leftrightarrow\frac{1}{a+j\omega}$, &nbsp; $e^{-a|t|}\leftrightarrow\frac{2a}{a^2+\omega^2}$, &nbsp; $tx(t)\leftrightarrow j\frac{dX}{d\omega}$, &nbsp; $e^{j\omega_0 t}x(t)\leftrightarrow X(j(\omega-\omega_0))$.</div>
+        </div>
+        <div class="formula-card">
+          <h3>3. Lineer &amp; Dairesel Konvolüsyon</h3>
+          <div class="formula-item"><span class="formula-name">Lineer Konvolüsyon</span>$y[n]=\sum x[k]h[n-k]$, $n_{\min}=n_{x,\min}+n_{h,\min}$, $n_{\max}=n_{x,\max}+n_{h,\max}$, $\sum y=(\sum x)(\sum h)$.</div>
+          <div class="formula-item"><span class="formula-name">Dairesel Konvolüsyon</span>$y[n]=\sum_{k=0}^{N-1}x_1[k]x_2[(n-k)\bmod N] \leftrightarrow Y[k]=X_1[k]X_2[k]$. Lineer için $N \ge L_1+L_2-1$.</div>
+        </div>
+        <div class="formula-card">
+          <h3>4. DTFT ve DFT / IDFT</h3>
+          <div class="formula-item"><span class="formula-name">DTFT</span>$X(e^{j\Omega})=\sum x[n]e^{-j\Omega n}$, &nbsp; $\delta[n-n_0]\leftrightarrow e^{-j\Omega n_0}$, &nbsp; $a^n u[n]\leftrightarrow \frac{1}{1-ae^{-j\Omega}}$ ($|a|&lt;1$).</div>
+          <div class="formula-item"><span class="formula-name">DFT / IDFT ($W_N=e^{-j2\pi/N}$)</span>$X[k]=\sum_{n=0}^{N-1} x[n]W_N^{kn}$, &nbsp; $x[n]=\frac{1}{N}\sum_{k=0}^{N-1} X[k]W_N^{-kn}$, &nbsp; $N=4 \implies W_4=-j$.</div>
+        </div>
+        <div class="formula-card">
+          <h3>5. Z-Transformu ve Özellikleri</h3>
+          <div class="formula-item"><span class="formula-name">Çiftler</span>$u[n]\leftrightarrow\frac{z}{z-1}$ ($|z|&gt;1$), &nbsp; $a^n u[n]\leftrightarrow\frac{1}{1-az^{-1}}$ ($|z|&gt;|a|$), &nbsp; $-a^n u[-n-1]\leftrightarrow\frac{1}{1-az^{-1}}$ ($|z|&lt;|a|$), &nbsp; $na^n u[n]\leftrightarrow\frac{az}{(z-a)^2}$.</div>
+          <div class="formula-item"><span class="formula-name">Özellikler</span>$x[n-n_0]\leftrightarrow z^{-n_0}X(z)$, &nbsp; $nx[n]\leftrightarrow -z\frac{dX(z)}{dz}$, &nbsp; $x*h\leftrightarrow X(z)H(z)$, &nbsp; $x[0]=\lim_{z\to\infty}X(z)$.</div>
+        </div>
+        <div class="formula-card">
+          <h3>6. Frekans Yanıtı, Kararlılık &amp; Blok Diyagram</h3>
+          <div class="formula-item"><span class="formula-name">LCCDE &amp; Frekans Yanıtı</span>$H(z)=\frac{\sum b_k z^{-k}}{1+\sum a_k z^{-k}}$, &nbsp; $H(e^{j\Omega})=H(z)|_{z=e^{j\Omega}}$.<br />Tek yönlü: $y[n-1]\leftrightarrow z^{-1}Y(z)+y[-1]$.</div>
+          <div class="formula-item"><span class="formula-name">Kararlılık &amp; DF-I / DF-II</span>Hem Nedensel Hem Kararlı $\iff |p_k|&lt;1$.<br />DF-I: Sol $b_k$, Sağ $-a_k$ ($M+N$). &nbsp; DF-II: Sol $-a_k$, Sağ $b_k$ ($\max(M,N)$).</div>
+        </div>
+      </div>
+
+      <div class="page-nav">
+        <button class="btn" onclick="goToPage('page4')" type="button">← Önceki: Sayfa 4</button>
+        <button class="btn btn-primary" onclick="goToPage('page6')" type="button">Sonraki: Sayfa 6 — Konu Anlatımı &amp; Tuzaklar →</button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SAYFA 6: KONU ANLATIMI VE DİKKAT EDİLMESİ GEREKENLER                 -->
+    <!-- =================================================================== -->
+    <section id="page6" class="page-section">
+      <div class="page-banner banner-exam">
+        <span class="page-kicker">Sayfa 6 / 6 • Finalin Kesin Çıkacak 4 Ana Konusu ve Sınav Tuzakları</span>
+        <h2>Konu Anlatımı &amp; Dikkat Edilmesi Gerekenler</h2>
+        <p><strong>Z-Transformu &amp; ROC</strong>, <strong>Ters Z-Transformu (Tahta Sorusu)</strong>, <strong>Frekans Yanıtı (Frequency Response)</strong>, <strong>DFT</strong> ve <strong>Blok Diyagramlar (DF-I / DF-II)</strong>.</p>
+      </div>
+
+      <!-- KONU 1: Z-TRANSFORMU & ROC -->
+      <article class="card">
+        <div class="card-header">
+          <h3 class="q-title"><span class="q-badge">Konu 1</span> Z-Transformu, Yakınsama Bölgesi (ROC) ve Kararlılık</h3>
+          <span class="tag-exam">Ödevde Yok — Finalde Kesin!</span>
+        </div>
+        <p>Z-transformu, DTFT'nin genelleştirilmiş halidir ($z = r e^{j\Omega}$). Aynı cebirsel ifade $X(z)$, farklı ROC'ler için bambaşka zaman sinyallerine karşılık gelir: $a^n u[n] \leftrightarrow \frac{1}{1-az^{-1}}$ ($|z|&gt;|a|$) ve $-a^n u[-n-1] \leftrightarrow \frac{1}{1-az^{-1}}$ ($|z|&lt;|a|$).</p>
+        <div class="svg-box">
+          <svg viewBox="0 0 760 185" width="100%" style="max-width:740px;" aria-label="Z-düzlemi ROC diyagramları">
+            <g transform="translate(20,10)">
+              <text x="110" y="14" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">Nedensel (Sağ Yanlı): |z| &gt; |a|</text>
+              <rect x="20" y="25" width="180" height="135" fill="rgba(55,48,163,0.14)" rx="8"/>
+              <circle cx="110" cy="92" r="32" fill="#ffffff" stroke="#3730a3" stroke-width="2" stroke-dasharray="4,3"/>
+              <line x1="25" y1="92" x2="195" y2="92" stroke="#94a3b8" stroke-width="1"/><line x1="110" y1="28" x2="110" y2="156" stroke="#94a3b8" stroke-width="1"/>
+              <circle cx="110" cy="92" r="50" fill="none" stroke="#047857" stroke-width="2"/>
+              <text x="140" y="96" font-size="14" font-weight="800" fill="#be123c">×</text>
+              <text x="110" y="173" text-anchor="middle" font-size="11" fill="#047857" font-weight="700">|a|&lt;1 ⇒ Hem Nedensel Hem Kararlı</text>
+            </g>
+            <g transform="translate(270,10)">
+              <text x="110" y="14" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">Antinedensel (Sol): |z| &lt; |a|</text>
+              <rect x="20" y="25" width="180" height="135" fill="none" stroke="#e2e8f0" rx="8"/>
+              <circle cx="110" cy="92" r="52" fill="rgba(14,116,144,0.18)" stroke="#0e7490" stroke-width="2" stroke-dasharray="4,3"/>
+              <line x1="25" y1="92" x2="195" y2="92" stroke="#94a3b8" stroke-width="1"/><line x1="110" y1="28" x2="110" y2="156" stroke="#94a3b8" stroke-width="1"/>
+              <circle cx="110" cy="92" r="34" fill="none" stroke="#047857" stroke-width="2"/>
+              <text x="159" y="96" font-size="14" font-weight="800" fill="#be123c">×</text>
+              <text x="110" y="173" text-anchor="middle" font-size="11" fill="#0e7490" font-weight="700">|a|&gt;1 ⇒ Kararlı (Nedensel Değil)</text>
+            </g>
+            <g transform="translate(520,10)">
+              <text x="110" y="14" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">İki Yönlü Halka: r₁ &lt; |z| &lt; r₂</text>
+              <rect x="20" y="25" width="180" height="135" fill="none" stroke="#e2e8f0" rx="8"/>
+              <circle cx="110" cy="92" r="56" fill="rgba(180,83,9,0.18)" stroke="#b45309" stroke-width="2" stroke-dasharray="4,3"/>
+              <circle cx="110" cy="92" r="26" fill="#ffffff" stroke="#b45309" stroke-width="2" stroke-dasharray="4,3"/>
+              <line x1="25" y1="92" x2="195" y2="92" stroke="#94a3b8" stroke-width="1"/><line x1="110" y1="28" x2="110" y2="156" stroke="#94a3b8" stroke-width="1"/>
+              <circle cx="110" cy="92" r="42" fill="none" stroke="#047857" stroke-width="2"/>
+              <text x="133" y="96" font-size="14" font-weight="800" fill="#be123c">×</text>
+              <text x="163" y="96" font-size="14" font-weight="800" fill="#be123c">×</text>
+              <text x="110" y="173" text-anchor="middle" font-size="11" fill="#b45309" font-weight="700">r₁ &lt; 1 &lt; r₂ ⇒ Kararlı (İki Yönlü)</text>
+            </g>
+          </svg>
+        </div>
+        <div class="trap-box">
+          <div class="label">Slayt Örneği — Kutuplar ve Kararlılık</div>
+          $y[n] - 4{,}5y[n-1] + 2y[n-2] = x[n] \implies$ kutuplar $0{,}5$ ve $4$. $4 &gt; 1$ olduğu için bu sistem <strong>hem nedensel hem kararlı olamaz!</strong> Oysa $y[n]=x[n]-1{,}2x[n-1]+0{,}75y[n-1]-0{,}125y[n-2]$ sisteminin kutupları $0{,}5$ ve $0{,}25$ (ikisi de $&lt;1$) olduğundan <strong>hem nedensel hem kararlıdır</strong>.
+        </div>
+      </article>
+
+      <!-- KONU 2: TERS Z-TRANSFORMU & TAHTA SORUSU -->
+      <article class="card">
+        <div class="card-header">
+          <h3 class="q-title"><span class="q-badge">Konu 2</span> Ters Z-Transformu ve Tahta Fotoğrafındaki Soru</h3>
+          <span class="tag-exam">Tahta Sorusu</span>
+        </div>
+        <div class="question-box">
+          <strong>Tahta Sorusu:</strong> Tablo ve özellik yöntemiyle $Y(z) = \left(\frac{z}{z-1}\right)^2 \longleftrightarrow y[n] = ?$ (nedensel, $|z|&gt;1$)
+        </div>
+        <div class="math-block">
+          $$\text{1) } \frac{z}{z-1} \longleftrightarrow u[n] \qquad\text{2) } n\text{-çarpım: } -z\frac{d}{dz}\!\left(\frac{z}{z-1}\right) = \frac{z}{(z-1)^2} \longleftrightarrow n\,u[n]$$
+          $$\text{3) İleri kaydırma (}z\text{ ile çarp): } z\cdot\frac{z}{(z-1)^2} = \left(\frac{z}{z-1}\right)^2 \longleftrightarrow (n+1)u[n+1] = (n+1)u[n]$$
+        </div>
+        <div class="info-box">
+          <strong>Kısmi Kesir + Başlangıç Koşulu Hatırlatması:</strong> Pay derecesi $M \ge N$ ise önce polinom bölmesi yap. $y[-1] \ne 0$ gibi başlangıç koşulu verilmişse tek yönlü Z-transformu ($y[n-1] \leftrightarrow z^{-1}Y(z) + y[-1]$) kullan!
+        </div>
+      </article>
+
+      <!-- KONU 3: FREKANS YANITI -->
+      <article class="card">
+        <div class="card-header">
+          <h3 class="q-title"><span class="q-badge">Konu 3</span> Frekans Yanıtı (Frequency Response — $H(e^{j\Omega})$)</h3>
+          <span class="tag-exam">Kesin Çıkacak</span>
+        </div>
+        <p>Bir LTI sisteme $x[n] = A\cos(\Omega_0 n + \phi)$ girdiğinde çıkışın frekansı değişmez; sadece genlik $|H(e^{j\Omega_0})|$ ile çarpılır ve faz $\angle H(e^{j\Omega_0})$ kadar kayar: $y[n] = A|H(e^{j\Omega_0})|\cos(\Omega_0 n + \phi + \angle H(e^{j\Omega_0}))$.</p>
+        <div class="step">
+          <div class="step-title"><span class="step-num">★</span> Çözümlü Örnek: $y[n] = 0{,}5x[n] + 0{,}5x[n-1]$ ve Giriş $x[n]=4\cos(\frac{\pi}{2}n)$</div>
+          <div class="math-block">
+            $$H(e^{j\Omega}) = 0{,}5 + 0{,}5e^{-j\Omega} = 0{,}5e^{-j\Omega/2}\big(e^{j\Omega/2}+e^{-j\Omega/2}\big) = \underbrace{\cos(\Omega/2)}_{|H(e^{j\Omega})|} e^{\overbrace{-j\Omega/2}^{\angle H(e^{j\Omega})}}$$
+            $$\Omega_0 = \frac{\pi}{2} \implies |H| = \cos(\pi/4) = \frac{\sqrt{2}}{2},\; \angle H = -\frac{\pi}{4} \implies y[n] = 2\sqrt{2}\cos\!\left(\frac{\pi}{2}n - \frac{\pi}{4}\right)$$
+          </div>
+          <p>$\Omega=0$'da $|H|=1$, $\Omega=\pi$'de $|H|=0$ olduğu için bu bir <strong>Alçak Geçiren Filtredir (LPF)</strong>.</p>
+        </div>
+      </article>
+
+      <!-- KONU 4: DFT -->
+      <article class="card">
+        <div class="card-header">
+          <h3 class="q-title"><span class="q-badge">Konu 4</span> DFT (Ayrık Fourier Dönüşümü) ve DTFT Farkı</h3>
+          <span class="tag-exam">Kesin Çıkacak</span>
+        </div>
+        <p><strong>DTFT</strong> sürekli $\Omega$ üzerinde sonsuz nokta içerir (bilgisayar hesaplayamaz). <strong>DFT</strong>, DTFT'nin $[0, 2\pi)$ aralığında $N$ eşit noktadan ($\Omega_k = \frac{2\pi k}{N}$) örneklenmiş halidir. $W_N = e^{-j2\pi/N}$ çarpanı birim çemberde saat yönünde döner; reel $x[n]$ için $X[N-k] = X^*[k]$ simetrisi vardır.</p>
+        <div class="grid-2">
+          <div class="table-wrap" style="margin:0;">
+            <table>
+              <thead><tr><th>Özellik</th><th>DTFT</th><th>DFT</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Frekans</strong></td><td>Sürekli $\Omega$</td><td>Ayrık $k=0\dots N-1$</td></tr>
+                <tr><td><strong>Çarpım</strong></td><td>Lineer Konv.</td><td>Dairesel Konv.</td></tr>
+                <tr><td><strong>Zero-Pad</strong></td><td>Gerekmez</td><td>Lineer için $N\ge L_1+L_2-1$</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="svg-box" style="margin:0;">
+            <svg viewBox="0 0 260 195" width="100%" style="max-width:240px;" aria-label="N=4 W4 birim çember">
+              <text x="130" y="15" text-anchor="middle" font-size="11.5" font-weight="800" fill="#3730a3">N = 4 İçin W₄ = -j Kuvvetleri</text>
+              <line x1="25" y1="102" x2="235" y2="102" stroke="#94a3b8" stroke-width="1.2"/><line x1="130" y1="24" x2="130" y2="182" stroke="#94a3b8" stroke-width="1.2"/>
+              <circle cx="130" cy="102" r="56" fill="none" stroke="#3730a3" stroke-width="2" stroke-dasharray="4,3"/>
+              <circle cx="186" cy="102" r="4.5" fill="#047857"/><text x="194" y="98" font-size="11" font-weight="800" fill="#047857">1 (W₄⁰)</text>
+              <circle cx="130" cy="158" r="4.5" fill="#be123c"/><text x="130" y="176" text-anchor="middle" font-size="11" font-weight="800" fill="#be123c">-j (W₄¹)</text>
+              <circle cx="74" cy="102" r="4.5" fill="#b45309"/><text x="66" y="98" text-anchor="end" font-size="11" font-weight="800" fill="#b45309">-1 (W₄²)</text>
+              <circle cx="130" cy="46" r="4.5" fill="#0e7490"/><text x="130" y="38" text-anchor="middle" font-size="11" font-weight="800" fill="#0e7490">+j (W₄³)</text>
+            </svg>
+          </div>
+        </div>
+      </article>
+
+      <!-- KONU 5: BLOK DİYAGRAMLAR -->
+      <article class="card">
+        <div class="card-header">
+          <h3 class="q-title"><span class="q-badge">Konu 5</span> Blok Diyagramlar (Direct Form I ve Direct Form II)</h3>
+          <span class="tag-exam">Ödevde Yok — Çizim Kesin!</span>
+        </div>
+        <p>$y[n] = b_0 x[n] + b_1 x[n-1] + b_2 x[n-2] - a_1 y[n-1] - a_2 y[n-2]$ ($a_0=1$):</p>
+        <div class="svg-box">
+          <svg viewBox="0 0 760 255" width="100%" style="max-width:740px;" aria-label="Direct Form I ve Direct Form II">
+            <g transform="translate(10,10)">
+              <text x="175" y="14" text-anchor="middle" font-size="13" font-weight="800" fill="#3730a3">Direct Form I (M+N = 4 gecikme)</text>
+              <text x="8" y="54" font-size="12" font-weight="700" fill="currentColor">x[n]</text>
+              <line x1="36" y1="50" x2="155" y2="50" stroke="currentColor" stroke-width="1.8"/><text x="95" y="43" font-size="11" font-weight="700" fill="#047857">b₀</text>
+              <circle cx="168" cy="50" r="12" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="168" y="54" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">+</text>
+              <line x1="180" y1="50" x2="205" y2="50" stroke="currentColor" stroke-width="1.8"/>
+              <circle cx="218" cy="50" r="12" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="218" y="54" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">+</text>
+              <line x1="230" y1="50" x2="320" y2="50" stroke="currentColor" stroke-width="1.8"/><text x="325" y="54" font-size="12" font-weight="700" fill="currentColor">y[n]</text>
+              <line x1="60" y1="50" x2="60" y2="82" stroke="currentColor" stroke-width="1.6"/>
+              <rect x="44" y="82" width="32" height="24" fill="none" stroke="#3730a3" stroke-width="1.8" rx="4"/><text x="60" y="98" text-anchor="middle" font-size="11" font-weight="700" fill="#3730a3">z⁻¹</text>
+              <line x1="60" y1="106" x2="60" y2="160" stroke="currentColor" stroke-width="1.6"/>
+              <rect x="44" y="160" width="32" height="24" fill="none" stroke="#3730a3" stroke-width="1.8" rx="4"/><text x="60" y="176" text-anchor="middle" font-size="11" font-weight="700" fill="#3730a3">z⁻¹</text>
+              <line x1="60" y1="184" x2="60" y2="210" stroke="currentColor" stroke-width="1.6"/>
+              <line x1="60" y1="132" x2="155" y2="132" stroke="currentColor" stroke-width="1.6"/><text x="108" y="125" font-size="11" font-weight="700" fill="#047857">b₁</text>
+              <circle cx="168" cy="132" r="10" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="168" y="136" text-anchor="middle" font-size="12" fill="currentColor">+</text>
+              <line x1="168" y1="122" x2="168" y2="62" stroke="currentColor" stroke-width="1.6"/>
+              <line x1="60" y1="210" x2="168" y2="210" stroke="currentColor" stroke-width="1.6"/><line x1="168" y1="210" x2="168" y2="142" stroke="currentColor" stroke-width="1.6"/><text x="108" y="203" font-size="11" font-weight="700" fill="#047857">b₂</text>
+              <line x1="295" y1="50" x2="295" y2="82" stroke="currentColor" stroke-width="1.6"/>
+              <rect x="279" y="82" width="32" height="24" fill="none" stroke="#be123c" stroke-width="1.8" rx="4"/><text x="295" y="98" text-anchor="middle" font-size="11" font-weight="700" fill="#be123c">z⁻¹</text>
+              <line x1="295" y1="106" x2="295" y2="160" stroke="currentColor" stroke-width="1.6"/>
+              <rect x="279" y="160" width="32" height="24" fill="none" stroke="#be123c" stroke-width="1.8" rx="4"/><text x="295" y="176" text-anchor="middle" font-size="11" font-weight="700" fill="#be123c">z⁻¹</text>
+              <line x1="295" y1="184" x2="295" y2="210" stroke="currentColor" stroke-width="1.6"/>
+              <line x1="295" y1="132" x2="228" y2="132" stroke="currentColor" stroke-width="1.6"/><text x="258" y="125" font-size="11" font-weight="700" fill="#be123c">-a₁</text>
+              <circle cx="218" cy="132" r="10" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="218" y="136" text-anchor="middle" font-size="12" fill="currentColor">+</text>
+              <line x1="218" y1="122" x2="218" y2="62" stroke="currentColor" stroke-width="1.6"/>
+              <line x1="295" y1="210" x2="218" y2="210" stroke="currentColor" stroke-width="1.6"/><line x1="218" y1="210" x2="218" y2="142" stroke="currentColor" stroke-width="1.6"/><text x="258" y="203" font-size="11" font-weight="700" fill="#be123c">-a₂</text>
+            </g>
+            <line x1="380" y1="15" x2="380" y2="240" stroke="#cbd5e1" stroke-dasharray="4,4"/>
+            <g transform="translate(395,10)">
+              <text x="175" y="14" text-anchor="middle" font-size="13" font-weight="800" fill="#047857">Direct Form II / Kanonik (max(M,N) = 2 gecikme)</text>
+              <text x="10" y="54" font-size="12" font-weight="700" fill="currentColor">x[n]</text>
+              <line x1="38" y1="50" x2="82" y2="50" stroke="currentColor" stroke-width="1.8"/>
+              <circle cx="95" cy="50" r="12" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="95" y="54" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">+</text>
+              <line x1="107" y1="50" x2="245" y2="50" stroke="currentColor" stroke-width="1.8"/><text x="175" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="#3730a3">w[n]</text><text x="215" y="43" font-size="11" font-weight="700" fill="#047857">b₀</text>
+              <circle cx="258" cy="50" r="12" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="258" y="54" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">+</text>
+              <line x1="270" y1="50" x2="322" y2="50" stroke="currentColor" stroke-width="1.8"/><text x="326" y="54" font-size="12" font-weight="700" fill="currentColor">y[n]</text>
+              <line x1="175" y1="50" x2="175" y2="82" stroke="currentColor" stroke-width="1.8"/>
+              <rect x="159" y="82" width="32" height="24" fill="none" stroke="#047857" stroke-width="2" rx="4"/><text x="175" y="98" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">z⁻¹</text>
+              <line x1="175" y1="106" x2="175" y2="160" stroke="currentColor" stroke-width="1.8"/>
+              <rect x="159" y="160" width="32" height="24" fill="none" stroke="#047857" stroke-width="2" rx="4"/><text x="175" y="176" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">z⁻¹</text>
+              <line x1="175" y1="184" x2="175" y2="210" stroke="currentColor" stroke-width="1.8"/>
+              <line x1="175" y1="132" x2="105" y2="132" stroke="currentColor" stroke-width="1.6"/><text x="138" y="125" font-size="11" font-weight="700" fill="#be123c">-a₁</text>
+              <circle cx="95" cy="132" r="10" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="95" y="136" text-anchor="middle" font-size="12" fill="currentColor">+</text>
+              <line x1="95" y1="122" x2="95" y2="62" stroke="currentColor" stroke-width="1.6"/>
+              <line x1="175" y1="210" x2="95" y2="210" stroke="currentColor" stroke-width="1.6"/><line x1="95" y1="210" x2="95" y2="142" stroke="currentColor" stroke-width="1.6"/><text x="138" y="203" font-size="11" font-weight="700" fill="#be123c">-a₂</text>
+              <line x1="175" y1="132" x2="248" y2="132" stroke="currentColor" stroke-width="1.6"/><text x="214" y="125" font-size="11" font-weight="700" fill="#047857">b₁</text>
+              <circle cx="258" cy="132" r="10" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="258" y="136" text-anchor="middle" font-size="12" fill="currentColor">+</text>
+              <line x1="258" y1="122" x2="258" y2="62" stroke="currentColor" stroke-width="1.6"/>
+              <line x1="175" y1="210" x2="258" y2="210" stroke="currentColor" stroke-width="1.6"/><line x1="258" y1="210" x2="258" y2="142" stroke="currentColor" stroke-width="1.6"/><text x="214" y="203" font-size="11" font-weight="700" fill="#047857">b₂</text>
+            </g>
+          </svg>
+        </div>
+        <div class="trap-box">
+          <div class="label">Sınavda En Sık Yapılan 5 Hata</div>
+          <ol style="margin-bottom:0;">
+            <li><strong>$a_0 = 1$ yapmamak:</strong> $y[n]$ katsayısı $1$ değilse önce tüm denklemi $a_0$'a böl!</li>
+            <li><strong>Geri besleme işareti:</strong> $y[n]$'i yalnız bırakınca sağ tarafa geçen $-a_k$ işaretleriyle diyagramı çiz.</li>
+            <li><strong>Kutup tuzağı:</strong> $1 - 0{,}5z^{-1} = 0 \implies z = 0{,}5$ ($z=2$ değil!).</li>
+            <li><strong>ROC yazmayı unutmak:</strong> Z-transformunda ROC mutlaka yazılır.</li>
+            <li><strong>Polinom bölmesi:</strong> Pay derecesi $M \ge N$ ise kısmi kesirden önce mutlaka polinom bölmesi yap!</li>
+          </ol>
+        </div>
+      </article>
+
+      <div class="page-nav">
+        <button class="btn" onclick="goToPage('page5')" type="button">← Önceki: Sayfa 5</button>
+        <button class="btn btn-primary" onclick="goToPage('page1')" type="button">Başa Dön: Sayfa 1 ↺</button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const pages = document.querySelectorAll('.page-section');
+    const btnShowAll = document.getElementById('btnShowAll');
+    const btnTheme = document.getElementById('btnTheme');
+    const btnPrint = document.getElementById('btnPrint');
+    const btnGlobalSolutions = document.getElementById('btnGlobalSolutions');
+
+    function goToPage(pageId) {
+      document.body.classList.remove('show-all');
+      btnShowAll.textContent = 'Tüm 6 Sayfayı Göster';
+      pages.forEach(p => p.classList.toggle('active', p.id === pageId));
+      tabButtons.forEach(b => b.classList.toggle('active', b.dataset.page === pageId));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    tabButtons.forEach(btn => {
+      btn.addEventListener('click', () => goToPage(btn.dataset.page));
+    });
+
+    btnShowAll.addEventListener('click', () => {
+      const showingAll = document.body.classList.toggle('show-all');
+      btnShowAll.textContent = showingAll ? 'Tek Sayfa Görünümü' : 'Tüm 6 Sayfayı Göster';
+      if (!showingAll) {
+        const activeTab = document.querySelector('.tab-btn.active');
+        goToPage(activeTab ? activeTab.dataset.page : 'page1');
+      }
+    });
+
+    btnTheme.addEventListener('click', () => {
+      const html = document.documentElement;
+      const isDark = html.getAttribute('data-theme') === 'dark';
+      html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      btnTheme.textContent = isDark ? 'Koyu Tema' : 'Açık Tema';
+    });
+
+    btnPrint.addEventListener('click', () => window.print());
+
+    /* Buton Tipi 1: Tek Tek Soru Çözümü Aç / Kapat */
+    function setSolutionState(btn, open) {
+      const body = btn.nextElementSibling;
+      if (!body || !body.classList.contains('sol-body')) return;
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      body.classList.toggle('open', open);
+      const labelSpan = btn.querySelector('span:first-child');
+      if (labelSpan) {
+        if (!btn.dataset.closedLabel) btn.dataset.closedLabel = labelSpan.textContent;
+        labelSpan.textContent = open ? 'Çözümü Gizle' : btn.dataset.closedLabel;
+      }
+    }
+
+    document.querySelectorAll('.sol-toggle-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const isOpen = btn.getAttribute('aria-expanded') === 'true';
+        setSolutionState(btn, !isOpen);
+        syncGlobalSolutionsButton();
+      });
+    });
+
+    /* Buton Tipi 2a: Sayfa Bazlı Tüm Çözümleri Aç / Kapat */
+    function togglePageSolutions(pageId, open) {
+      const pageEl = document.getElementById(pageId);
+      if (!pageEl) return;
+      pageEl.querySelectorAll('.sol-toggle-btn').forEach(btn => setSolutionState(btn, open));
+      syncGlobalSolutionsButton();
+    }
+
+    /* Buton Tipi 2b: Tüm Rehberdeki Bütün Çözümleri Aç / Kapat */
+    function syncGlobalSolutionsButton() {
+      const allBtns = Array.from(document.querySelectorAll('.sol-toggle-btn'));
+      const allOpen = allBtns.length > 0 && allBtns.every(b => b.getAttribute('aria-expanded') === 'true');
+      btnGlobalSolutions.textContent = allOpen ? 'Tüm Cevapları Kapat' : 'Tüm Cevapları Aç';
+    }
+
+    btnGlobalSolutions.addEventListener('click', () => {
+      const allBtns = Array.from(document.querySelectorAll('.sol-toggle-btn'));
+      const shouldOpen = !allBtns.every(b => b.getAttribute('aria-expanded') === 'true');
+      allBtns.forEach(btn => setSolutionState(btn, shouldOpen));
+      syncGlobalSolutionsButton();
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+            { left: '\\(', right: '\\)', display: false },
+            { left: '\\[', right: '\\]', display: true }
+          ],
+          throwOnError: false
+        });
+      }
+    });
+  </script>
+</body>
+</html>
